@@ -4,8 +4,8 @@
     "name": "Rohit Bajaj, Julekha Khatun"
   },
   "metadata": {
-    "description": "Agentic commerce skills/plugins for Cursor: UCP, ACP, A2A, AP2, Stripe MPP, WebMCP, NLWeb, Magento 2, BigCommerce, Shopify, WooCommerce, Salesforce Commerce, Medusa, Saleor, Spree, x402, Trusted Agent Protocol",
-    "version": "1.1.1"
+    "description": "Agentic commerce skills/plugins for Cursor: UCP, ACP, A2A, AP2, Stripe MPP, WebMCP, NLWeb, Magento 2, BigCommerce, Shopify, WooCommerce, Salesforce Commerce, Medusa, Saleor, Spree, x402, Trusted Agent Protocol, Personal Agent Protocol, commerce agent workflows",
+    "version": "1.2.0"
   },
   "plugins": [
     {
@@ -80,7 +80,7 @@
     },
     {
       "name": "commerce-readiness",
-      "description": "Agentic Commerce Readiness Audit — executable stdlib-Python probes that score a live site on agent access, protocol discovery (UCP/ACP/A2A), catalog structured data (Product/ProductGroup JSON-LD), checkout transactability (ACP/UCP REST, MCP tools/list, NLWeb /ask), payment surfaces (handlers, delegate_payment, AP2, HTTP 402), and trust (OAuth, signing keys, TLS), mapping every gap to the marketplace skill that closes it",
+      "description": "Scoped commerce readiness assessment — read-only probes and supplied evidence for fetch access, declared protocols (UCP, A2A, PAP), catalog markup, syndication, checkout, payment signals and trust metadata, reported as pass, fail, unknown, blocked or not-applicable with basis, limits, owner and next action",
       "source": "dist/cursor/commerce-readiness"
     },
     {
@@ -97,6 +97,11 @@
       "name": "trusted-agent-protocol",
       "description": "Implement TAP merchant recognition, HTTP request signatures, trusted key management, consumer/payment binding checks, and offline cryptographic fixtures.",
       "source": "dist/cursor/trusted-agent-protocol"
+    },
+    {
+      "name": "commerce-agent-workflows",
+      "description": "Commerce agent workflows — design, catalog grounding, buyer journeys, change approval, trusted presentation and recorded behavior evaluations for buyer agents and merchant assistants, plus Personal Agent Protocol (PAP, Poppy) engagement for companies and personal agents",
+      "source": "dist/cursor/commerce-agent-workflows"
     }
   ]
 }

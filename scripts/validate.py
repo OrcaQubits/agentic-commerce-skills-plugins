@@ -118,7 +118,13 @@ def validate_hooks_json(path: Path, result: ValidationResult) -> None:
 
         # Check individual hooks don't have 'async'
         for entry in hooks[event_name]:
+            if "edit_file" in entry.get("matcher", ""):
+                result.error(f"{path}: Gemini has no edit_file tool — its edit tool is replace")
             for hook in entry.get("hooks", []):
+                command = hook.get("command", "")
+                if "||" in command or not command.endswith("; exit 0"):
+                    result.error(f"{path}: use 'python3 X; python X; exit 0' — PowerShell 5.1 cannot parse ||, "
+                                 "and a missing interpreter must not block the edit")
                 if "async" in hook:
                     result.error(f"{path}: 'async' field should be stripped for Gemini")
                 # Timeout should be in milliseconds (>= 1000 for any reasonable value)
@@ -192,7 +198,7 @@ def validate_gemini(dist_dir: Path, result: ValidationResult) -> None:
     Expected Gemini CLI extension layout per official docs:
       gemini-extension.json   (required)
       GEMINI.md               (context file)
-      hooks.json              (at extension root, NOT hooks/hooks.json)
+      hooks/hooks.json        (Gemini ignores a hooks.json at the root)
       scripts/*.py            (hook scripts)
       skills/*/SKILL.md       (agent skills)
     """
@@ -219,18 +225,12 @@ def validate_gemini(dist_dir: Path, result: ValidationResult) -> None:
         else:
             result.error(f"{plugin_dir.name}: missing GEMINI.md")
 
-        # hooks.json at extension root (Gemini CLI standard)
-        hooks = plugin_dir / "hooks.json"
+        hooks = plugin_dir / "hooks" / "hooks.json"
         if hooks.is_file():
             validate_hooks_json(hooks, result)
 
-        # Warn if old hooks/hooks.json layout is present
-        old_hooks = plugin_dir / "hooks" / "hooks.json"
-        if old_hooks.is_file():
-            result.error(
-                f"{plugin_dir.name}: hooks.json at hooks/hooks.json — "
-                "should be at extension root per Gemini CLI standard"
-            )
+        if (plugin_dir / "hooks.json").is_file():
+            result.error(f"{plugin_dir.name}: hooks.json at the root is never loaded — use hooks/hooks.json")
 
         # No agents/ directory expected (agents go in .gemini/agents/, not extensions)
         agents_dir = plugin_dir / "agents"

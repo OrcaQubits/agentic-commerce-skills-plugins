@@ -33,3 +33,23 @@ jobs:
 
       - name: Check links in source markdown
         run: node scripts/check_links.mjs
+
+  protocol-currency:
+    # Reports drift; a new protocol version is work to plan, not a broken build.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare reviewed protocol versions and checkout fields with the official sources
+        run: |
+          for command in "official_sources.py check" "check_baseline.py --latest"; do
+            code=0
+            python commerce-readiness/scripts/$command || code=$?
+            if [ "$code" -ne 0 ]; then
+              echo "::warning::$command exited $code: review the official sources (1 = changed, 2 = not readable)"
+            fi
+          done

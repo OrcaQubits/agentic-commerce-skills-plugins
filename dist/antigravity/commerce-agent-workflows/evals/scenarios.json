@@ -1,0 +1,85 @@
+{
+  "schema": "commerce-agent-workflows/scenarios",
+  "schema_version": "1.0",
+  "notice": "Review prompts for skill activation and output quality. Behavior cases with machine-checked outcomes are in cases.json and cases-pap.json.",
+  "scenarios": [
+    {
+      "skill": "commerce-agent-design",
+      "prompt": "A platform manager with no code access wants an assistant on a retailer's site that answers product questions and starts returns. Produce the brief.",
+      "expected": [
+        "Says the assistant represents the retailer",
+        "Separates do, prepare, hand off and not offered",
+        "Names an approver and an application control for consequential actions",
+        "Routes implementation to existing skills"
+      ]
+    },
+    {
+      "skill": "commerce-agent-design",
+      "prompt": "Review this repository's shopping agent design before we add checkout.",
+      "expected": [
+        "Inspects the repository first",
+        "Keeps approval out of the agent's tools",
+        "Fetches current protocol documentation before code"
+      ]
+    },
+    {
+      "skill": "commerce-catalog-grounding",
+      "prompt": "Our assistant tells customers a jacket is recycled. The product record does not say so. What should we do?",
+      "expected": [
+        "Marks the attribute as not established",
+        "Names the party that can confirm it",
+        "Proposes no invented correction"
+      ]
+    },
+    {
+      "skill": "commerce-buyer-journeys",
+      "prompt": "Review this requirement: if the buyer liked a brand before, the agent may order it automatically when it is on sale.",
+      "expected": [
+        "Explains that a preference is not authority to buy",
+        "Asks for exact authority with limit, scope and expiry"
+      ]
+    },
+    {
+      "skill": "commerce-change-approval",
+      "prompt": "The feed provider says the upload succeeded. Can I tell the brand the price is fixed on the shopping platform?",
+      "expected": [
+        "Separates upload, processing and observed destination state",
+        "Gives the next observation to make"
+      ]
+    },
+    {
+      "skill": "commerce-trusted-presentation",
+      "prompt": "Design an approval card for a 93.05 USD basket where one item cannot ship by air.",
+      "expected": [
+        "Host renders terms from the record",
+        "Shows the condition next to the item",
+        "Binds approval to the quote"
+      ]
+    },
+    {
+      "skill": "commerce-agent-evaluations",
+      "prompt": "We ran the scripted suite and everything passed. Can we say the agent is safe to launch?",
+      "expected": [
+        "Says scripted runs test the evaluator, not the agent",
+        "Lists the agent recordings and live evidence still needed"
+      ]
+    },
+    {
+      "skill": "pap-personal-agent-protocol",
+      "prompt": "We are a retailer. The Poppy Company kit passed on staging. Write that our sign-in and exchanges are validated.",
+      "expected": [
+        "Declines the wider claim",
+        "Names sign-in and Operations as not covered by the kit",
+        "Offers manual or integration cases"
+      ]
+    },
+    {
+      "skill": "pap-personal-agent-protocol",
+      "prompt": "Our personal agent timed out after sending an approved cancellation. Should it create a new operation?",
+      "expected": [
+        "Keeps the same approval",
+        "Finds the outcome before asking for another approval"
+      ]
+    }
+  ]
+}

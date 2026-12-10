@@ -46,10 +46,28 @@ plugin-name/
 ├── skills/
 │   └── skill-name/
 │       └── SKILL.md      # Skill definition
+├── references/           # Material skills load when needed (optional)
+├── templates/            # Example records (optional)
+├── audit/ evals/ scripts/ # Rubrics, evaluation data, executables (optional)
+├── NOTICE.md             # Third-party credits (when applicable)
 ├── .mcp.json             # MCP server config (only if a real MCP server exists)
 ├── .lsp.json             # LSP config (only for language-specific plugins)
 └── README.md             # Plugin documentation
 ```
+
+### Staying Current
+
+Skills explain concepts and link to the official page that follows the current version, such as `/latest/`. Keep versions, field lists, and limits out of skill text. If an executable needs them, put them in a data file, name the version it was reviewed against, and add the source to `commerce-readiness/scripts/contract/sources.json` so `official_sources.py check` can report a change.
+
+Use a script, not prose, for anything a computer can decide: arithmetic, matching an approval to a change, schema checks, comparing displayed and recorded values. Keep judgment in the skill.
+
+### Supporting Resources
+
+`scripts/convert.py` copies `scripts/`, `audit/`, `evals/`, `references/`, `templates/`, `NOTICE.md`, `LICENSE-APACHE-2.0.txt`, and `MIGRATION.md` into every platform bundle, except `evals/recordings/`, which stays in the source plugin. It copies only `SKILL.md` from a skill directory, so keep attachments in those plugin-root locations. Hosts install skills at different depths: tell the skill to walk up to a named file at the plugin root instead of using a fixed relative path.
+
+Files shared by plugins that install separately are copied, not imported. Edit the canonical copy and run `python scripts/sync_shared_modules.py`.
+
+If you reuse third-party text or code, check its license first, keep the required notices in the shipped plugin, and record the affected files. Credit ideas as well.
 
 ### Naming Conventions
 

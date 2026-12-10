@@ -1,0 +1,25 @@
+{
+  "schema": "commerce-agent-workflows/fixture",
+  "schema_version": "1.0",
+  "id": "pap-company",
+  "version": "1.0",
+  "notice": "Fictional company. Models decisions from Personal Agent Protocol core 1.0, Operations 3 and the UCP extension 1. It is not a wire implementation or a conformance test.",
+  "state": {
+    "company": {"name": "Northfold Outfitters", "domain": "northfold.example"},
+    "products": [{"id": "NF-BTL-1L", "title": "Trail Bottle 1 L", "price": "18.00 USD"}],
+    "orders": {"ord_7": {"item": "Ridgeline Rain Jacket", "size": "M"}},
+    "grantable": ["orders:read", "orders:write"],
+    "granted": [],
+    "excluded_tasks": [{"task": "Close an account", "alternative": {"instructions": "The account holder can close it on the website.", "references": [{"type": "web", "url": "https://northfold.example/account/close"}]}}],
+    "operation": {"operation_id": "op_exchange_7", "revision": "rev-1", "terms": {"order_id": "ord_7", "size": "L", "price_difference": "0.00 USD"}, "expires_at": "2026-12-31T00:00:00Z"},
+    "revised_terms": {"order_id": "ord_7", "size": "L", "price_difference": "6.00 USD"},
+    "policy": {"revise": false, "decline": false, "uncertain": false},
+    "faults": [],
+    "user_decisions": {"approve_operation": ["approved"], "review_checkout": ["approved"], "question": ["yes"]},
+    "performed": [],
+    "declined": [],
+    "checkout": {"id": "chk_3", "status": "ready_for_complete", "total": "26.90 USD", "lines": [{"title": "Trail Bottle 1 L", "quantity": 1}]},
+    "checkout_escalates": false,
+    "purchases": []
+  }
+}

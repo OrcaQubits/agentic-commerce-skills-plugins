@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/OrcaQubits/agentic-commerce-skills-plugins/commerce-readiness/readiness-v2.schema.json",
+  "title": "Commerce readiness report and supplied evidence, schema version 2.0",
+  "description": "Repository-owned contract. The root validates readiness.json; #/$defs/suppliedDocument validates files passed to --evidence.",
+  "$ref": "#/$defs/report",
+  "$defs": {
+    "observation": {
+      "description": "One result model for every output. pass/fail are completed observations; unknown and blocked are unresolved; not-applicable is outside the selected scope.",
+      "enum": ["pass", "fail", "unknown", "blocked", "not-applicable"]
+    },
+    "method": {
+      "enum": ["document-inspection", "http-observation", "synthetic-fixture", "recorded-agent-run", "live-integration"]
+    },
+    "text": {"type": "string", "minLength": 1},
+    "nullableText": {"type": ["string", "null"]},
+    "count": {"type": "integer", "minimum": 0},
+    "timestamp": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"},
+    "artifact": {
+      "type": "object",
+      "required": ["sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "bytes": {"$ref": "#/$defs/count"},
+        "uri": {"$ref": "#/$defs/text"}
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["not-reviewed", "accepted", "rejected"]},
+        "reviewer": {"$ref": "#/$defs/nullableText"},
+        "reviewed_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+        "note": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "evidenceRecord": {
+      "type": "object",
+      "description": "Specification evidence, declarations and observations stay separate records. They may coexist or conflict.",
+      "required": ["kind", "method", "statement", "source", "recorded_at"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["specification", "declaration", "observation"]},
+        "method": {"$ref": "#/$defs/method"},
+        "statement": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/nullableText"},
+        "recorded_at": {"$ref": "#/$defs/timestamp"},
+        "tool": {"$ref": "#/$defs/nullableText"},
+        "artifact": {"anyOf": [{"$ref": "#/$defs/artifact"}, {"type": "null"}]},
+        "conditions": {"type": "object"},
+        "observation": {"$ref": "#/$defs/observation"}
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["basis", "strength", "title", "version", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "basis": {"enum": ["official-requirement", "provider-declaration", "deployment-agreement", "recommendation"]},
+        "strength": {"enum": ["MUST", "SHOULD", "MAY", "informational"]},
+        "title": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/nullableText"},
+        "url": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": ["actor", "route", "target", "market", "account", "environment", "prerequisites", "applicability"],
+      "additionalProperties": false,
+      "properties": {
+        "actor": {"$ref": "#/$defs/text"},
+        "route": {"$ref": "#/$defs/text"},
+        "target": {"$ref": "#/$defs/text"},
+        "market": {"$ref": "#/$defs/nullableText"},
+        "account": {"$ref": "#/$defs/nullableText"},
+        "environment": {"$ref": "#/$defs/text"},
+        "prerequisites": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "applicability": {"enum": ["required", "optional"]}
+      }
+    },
+    "nextAction": {
+      "type": "object",
+      "description": "deployment-fix changes the assessed system, test-tool-fix the assessment, prerequisite supplies a missing input, verification gathers missing evidence.",
+      "required": ["type", "owner", "action", "skill"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["none", "deployment-fix", "test-tool-fix", "prerequisite", "verification"]},
+        "owner": {"$ref": "#/$defs/text"},
+        "action": {"$ref": "#/$defs/nullableText"},
+        "skill": {"anyOf": [{"type": "string", "pattern": "^[a-z0-9-]+:[a-z0-9-]+$"}, {"type": "null"}]}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["check_id", "group", "criterion", "scope", "requirement", "observation", "reason_code", "reason", "blocked_by", "evidence", "limits", "review", "next_action"],
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {"type": "string", "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$"},
+        "group": {"enum": ["r1", "r2", "r3", "r4", "r5", "r6", null]},
+        "criterion": {"$ref": "#/$defs/text"},
+        "scope": {"$ref": "#/$defs/scope"},
+        "requirement": {"$ref": "#/$defs/requirement"},
+        "observation": {"$ref": "#/$defs/observation"},
+        "reason_code": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "reason": {"$ref": "#/$defs/text"},
+        "blocked_by": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidenceRecord"}},
+        "limits": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "review": {"$ref": "#/$defs/review"},
+        "next_action": {"$ref": "#/$defs/nextAction"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["pass", "fail", "unknown", "blocked", "not-applicable"],
+      "additionalProperties": false,
+      "properties": {
+        "pass": {"$ref": "#/$defs/count"},
+        "fail": {"$ref": "#/$defs/count"},
+        "unknown": {"$ref": "#/$defs/count"},
+        "blocked": {"$ref": "#/$defs/count"},
+        "not-applicable": {"$ref": "#/$defs/count"}
+      }
+    },
+    "ratio": {
+      "type": "object",
+      "description": "value is null when the denominator is zero: not assessed, never an implied success.",
+      "required": ["numerator", "denominator", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "numerator": {"$ref": "#/$defs/count"},
+        "denominator": {"$ref": "#/$defs/count"},
+        "value": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    },
+    "idList": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "report": {
+      "type": "object",
+      "required": ["schema", "schema_version", "generated_at", "tool", "target", "profile", "execution", "summary", "groups", "findings", "tool_errors", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "commerce-readiness/report"},
+        "schema_version": {"const": "2.0"},
+        "generated_at": {"$ref": "#/$defs/timestamp"},
+        "tool": {
+          "type": "object",
+          "required": ["name", "version"],
+          "additionalProperties": false,
+          "properties": {"name": {"$ref": "#/$defs/text"}, "version": {"$ref": "#/$defs/text"}}
+        },
+        "target": {
+          "type": "object",
+          "required": ["id", "market", "account", "environment"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref": "#/$defs/text"},
+            "market": {"$ref": "#/$defs/nullableText"},
+            "account": {"$ref": "#/$defs/nullableText"},
+            "environment": {"$ref": "#/$defs/text"}
+          }
+        },
+        "profile": {
+          "type": "object",
+          "required": ["id", "version", "title", "selected_routes", "groups", "limits"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref": "#/$defs/text"},
+            "version": {"$ref": "#/$defs/text"},
+            "title": {"$ref": "#/$defs/text"},
+            "selected_routes": {"$ref": "#/$defs/idList"},
+            "groups": {"anyOf": [{"const": "all"}, {"$ref": "#/$defs/idList"}]},
+            "limits": {"$ref": "#/$defs/idList"}
+          }
+        },
+        "execution": {
+          "type": "object",
+          "required": ["mode", "authorized_targets", "authorized_operations", "requests", "active_requests"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {"enum": ["default", "active"]},
+            "authorized_targets": {"$ref": "#/$defs/idList"},
+            "authorized_operations": {"$ref": "#/$defs/idList"},
+            "requests": {"type": "object", "additionalProperties": {"$ref": "#/$defs/count"}},
+            "active_requests": {"type": "array", "items": {"type": "object"}}
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": ["counts", "applicable", "completed", "completion_coverage", "check_pass_rate", "required_failures", "required_unresolved"],
+          "additionalProperties": false,
+          "properties": {
+            "counts": {"$ref": "#/$defs/counts"},
+            "applicable": {"$ref": "#/$defs/count"},
+            "completed": {"$ref": "#/$defs/count"},
+            "completion_coverage": {"$ref": "#/$defs/ratio"},
+            "check_pass_rate": {"$ref": "#/$defs/ratio"},
+            "required_failures": {"$ref": "#/$defs/idList"},
+            "required_unresolved": {"$ref": "#/$defs/idList"}
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "counts"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": ["string", "null"]},
+              "label": {"$ref": "#/$defs/text"},
+              "counts": {"$ref": "#/$defs/counts"}
+            }
+          }
+        },
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+        "tool_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["component", "error", "affected_checks"],
+            "additionalProperties": false,
+            "properties": {
+              "component": {"$ref": "#/$defs/text"},
+              "error": {"$ref": "#/$defs/text"},
+              "affected_checks": {"$ref": "#/$defs/idList"}
+            }
+          }
+        },
+        "notes": {"$ref": "#/$defs/idList"},
+        "previous": {
+          "type": "object",
+          "description": "Present when the output directory held an earlier report. changes is null unless profile id, profile version, scope and target all match.",
+          "required": ["archived_as", "comparable", "changes"],
+          "additionalProperties": false,
+          "properties": {
+            "archived_as": {"$ref": "#/$defs/text"},
+            "comparable": {"type": "boolean"},
+            "reason": {"$ref": "#/$defs/nullableText"},
+            "changes": {
+              "anyOf": [
+                {"type": "null"},
+                {"type": "array", "items": {
+                  "type": "object",
+                  "required": ["check_id", "from", "to"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "check_id": {"$ref": "#/$defs/text"},
+                    "from": {"$ref": "#/$defs/observation"},
+                    "to": {"$ref": "#/$defs/observation"}
+                  }
+                }}
+              ]
+            }
+          }
+        }
+      }
+    },
+    "suppliedRecord": {
+      "type": "object",
+      "description": "kind=declaration never changes an observation. kind=observation needs a result and reproducible provenance.",
+      "required": ["check_id", "kind", "method", "statement", "source", "recorded_at", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {"$ref": "#/$defs/text"},
+        "kind": {"enum": ["declaration", "observation"]},
+        "observation": {"$ref": "#/$defs/observation"},
+        "reason": {"$ref": "#/$defs/text"},
+        "method": {"$ref": "#/$defs/method"},
+        "statement": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/nullableText"},
+        "recorded_at": {"$ref": "#/$defs/timestamp"},
+        "target": {"$ref": "#/$defs/text"},
+        "environment": {"$ref": "#/$defs/text"},
+        "market": {"$ref": "#/$defs/nullableText"},
+        "account": {"$ref": "#/$defs/nullableText"},
+        "tool": {"$ref": "#/$defs/nullableText"},
+        "artifact": {"anyOf": [{"$ref": "#/$defs/artifact"}, {"type": "null"}]},
+        "conditions": {"type": "object"},
+        "limits": {"$ref": "#/$defs/idList"},
+        "review": {"$ref": "#/$defs/review"}
+      }
+    },
+    "suppliedDocument": {
+      "type": "object",
+      "required": ["schema", "schema_version", "records"],
+      "properties": {
+        "schema": {"$ref": "#/$defs/text"},
+        "schema_version": {"$ref": "#/$defs/text"},
+        "records": {"type": "array", "items": {"$ref": "#/$defs/suppliedRecord"}}
+      }
+    }
+  }
+}

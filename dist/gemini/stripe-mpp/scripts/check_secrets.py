@@ -39,7 +39,7 @@ def main():
 
     if tool_name == "write_file":
         content = tool_input.get("content", "")
-    elif tool_name == "edit_file":
+    elif tool_name == "replace":
         content = tool_input.get("new_string", "")
     else:
         return
@@ -64,4 +64,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import contextlib
+    import io
+    event = sys.stdin.buffer.read().decode("utf-8", "replace")
+    if event.strip():
+        sys.stdin, answer = io.StringIO(event), io.StringIO()
+        with contextlib.redirect_stdout(answer):
+            main()
+        print(answer.getvalue() or "{}")

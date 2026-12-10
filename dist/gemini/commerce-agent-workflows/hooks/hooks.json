@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "AfterTool": [
+      {
+        "matcher": "^(write_file|replace)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${extensionPath}/scripts/check_secrets.py\"; python \"${extensionPath}/scripts/check_secrets.py\"; exit 0",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
+  }
+}

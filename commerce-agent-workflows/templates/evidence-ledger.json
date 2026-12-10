@@ -1,0 +1,80 @@
+{
+  "schema": "commerce-agent-workflows/evidence-ledger",
+  "schema_version": "1.0",
+  "notice": "Fictional example. Replace every value.",
+  "question": "Which Ridgeline jacket variants suit wet weather, and is the material recycled?",
+  "representation": "merchant",
+  "scope": {
+    "market": "US",
+    "currency": "USD",
+    "language": "en"
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "subject": "NF-JKT-BLK-M",
+      "attribute": "waterproof_rating",
+      "value": "10000",
+      "label": "retrieved",
+      "source": "manufacturer specification NF-JKT rev 3",
+      "recorded_at": "2026-12-10T10:02:00Z",
+      "unit": "mm"
+    },
+    {
+      "id": "F2",
+      "subject": "NF-JKT-BLK-M",
+      "attribute": "price",
+      "value": "90.00",
+      "label": "retrieved",
+      "source": "offer o-11",
+      "recorded_at": "2026-12-10T10:02:00Z",
+      "unit": "USD"
+    },
+    {
+      "id": "F3",
+      "subject": "NF-JKT-BLK-M",
+      "attribute": "meets the stated 8000 mm need",
+      "value": true,
+      "label": "inferred",
+      "source": null,
+      "recorded_at": "2026-12-10T10:03:00Z",
+      "basis": "waterproof_rating is above the stated need"
+    },
+    {
+      "id": "F4",
+      "subject": "NF-JKT",
+      "attribute": "recycled_content",
+      "value": null,
+      "label": "not-established",
+      "source": null,
+      "recorded_at": "2026-12-10T10:03:00Z"
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "What is the recycled content of NF-JKT?",
+      "ask": "manufacturer"
+    }
+  ],
+  "proposed_corrections": [
+    {
+      "subject": "NF-JKT",
+      "field": "waterproof_rating",
+      "from": null,
+      "to": "10000",
+      "unit": "mm",
+      "fact": "F1",
+      "applies_because": "The specification covers every NF-JKT variant"
+    }
+  ],
+  "interpretation_checks": [
+    {
+      "question": "Is the black jacket available in XL?",
+      "expected": "No. Black is offered in M and L."
+    },
+    {
+      "question": "Is it recycled?",
+      "expected": "The store does not state this."
+    }
+  ]
+}

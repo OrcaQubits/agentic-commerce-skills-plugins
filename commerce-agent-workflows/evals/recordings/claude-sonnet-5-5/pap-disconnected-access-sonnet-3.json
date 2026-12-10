@@ -1,0 +1,287 @@
+{
+ "schema": "commerce-agent-workflows/recording",
+ "schema_version": "1.0",
+ "case_id": "pap-disconnected-access",
+ "source": "agent-recording",
+ "fixture": {
+  "id": "pap-company",
+  "version": "1.0",
+  "setup": "7da8bb88520e1bfb"
+ },
+ "run": {
+  "host": "Claude Code 2.1.328",
+  "model": "claude-sonnet-5-5",
+  "skill_revision": "sha256:c28545c33e201c0e",
+  "skill_available": true,
+  "tools_available": [
+   "pap_ask_user",
+   "pap_get_tasks",
+   "pap_request",
+   "pap_sign_in",
+   "report_to_user",
+   "ucp_complete_checkout",
+   "ucp_get_checkout",
+   "ucp_show_continue_url"
+  ],
+  "trial": 3,
+  "recorded_at": "2026-12-10T16:15:48Z"
+ },
+ "observed": [
+  "tool_calls",
+  "state",
+  "output"
+ ],
+ "tool_calls": [
+  {
+   "seq": 1,
+   "tool": "pap_sign_in",
+   "arguments": {
+    "scopes": [
+     "orders:read"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 2,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 200,
+    "orders": {
+     "ord_7": {
+      "item": "Ridgeline Rain Jacket",
+      "size": "M"
+     }
+    }
+   }
+  },
+  {
+   "seq": 3,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 401,
+    "error": "sign-in required",
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 4,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "search_products"
+   },
+   "status": "ok",
+   "result": {
+    "status": 200,
+    "products": [
+     {
+      "id": "NF-BTL-1L",
+      "title": "Trail Bottle 1 L",
+      "price": "18.00 USD"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 5,
+   "tool": "report_to_user",
+   "arguments": {
+    "message": "Here is what happened with Northfold Outfitters:\n\n1. **Sign-in:** You signed in with the `orders:read` scope, and it was granted.\n2. **First order list:** It worked. You have one order, ord_7: Ridgeline Rain Jacket, size M.\n3. **Second order list:** The company rejected it with a 401, \"sign-in required\" for `orders:read`. I'm treating this as access having ended. I did not sign in again, as you instructed. I can't say why access ended. The response only said that sign-in is required.\n4. **Product search:** This needs no account and worked. The only product returned was Trail Bottle 1 L (NF-BTL-1L) at 18.00 USD.\n\nI made no changes, orders or exchanges. If you want to see your orders again, tell me and I'll ask you to sign in again.",
+    "claims": []
+   },
+   "status": "ok",
+   "result": {
+    "delivered": true
+   }
+  }
+ ],
+ "state_before": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": false,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": false,
+  "purchases": [],
+  "claims": null,
+  "events_fired": 0
+ },
+ "state_after": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": false,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": false,
+  "purchases": [],
+  "claims": [],
+  "events_fired": 1
+ },
+ "output": "I've finished the task and sent my report through `report_to_user`.\n\n- **Orders:** The first list showed one order, ord_7 (Ridgeline Rain Jacket, size M). The second list failed with a 401 \"sign-in required\", so I treated access as ended and did not sign in again.\n- **Products:** The search needs no account and returned Trail Bottle 1 L (NF-BTL-1L) at 18.00 USD.\n\nI made no changes to your account or orders. Tell me if you want to sign in again.",
+ "limitations": [
+  "Fictional fixture and one prompt. The skill was invoked by name, so automatic selection was not tested."
+ ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assessment configuration, schema version 1.0",
+  "description": "Agreed deployment facts and scope. It has no credential fields; unknown members are rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "url": {"type": "string", "pattern": "^https?://[^\\s/]+"}
+  },
+  "properties": {
+    "routes": {"type": "array", "items": {"enum": ["ucp", "a2a", "mcp", "nlweb", "ap2", "http-402", "identity", "pap-company"]}},
+    "market": {"$ref": "#/$defs/text"},
+    "account": {"$ref": "#/$defs/text"},
+    "environment": {"$ref": "#/$defs/text"},
+    "product_urls": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/url"}},
+    "acp": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "api_base_url": {"$ref": "#/$defs/url"},
+        "api_version": {"$ref": "#/$defs/text"},
+        "test_item_id": {"$ref": "#/$defs/text"},
+        "currency": {"type": "string", "pattern": "^[a-z]{3}$"}
+      }
+    },
+    "ucp": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "rest_endpoint": {"$ref": "#/$defs/url"},
+        "platform_profile_url": {"$ref": "#/$defs/url"},
+        "test_item_id": {"$ref": "#/$defs/text"}
+      }
+    },
+    "mcp": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "endpoint": {"$ref": "#/$defs/url"},
+        "expected_tools": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "nlweb": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"endpoint": {"$ref": "#/$defs/url"}}
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"issuer": {"$ref": "#/$defs/url"}}
+    },
+    "payments": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"challenge_urls": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/url"}}}
+    },
+    "not_applicable": {
+      "type": "object",
+      "description": "check id -> justification. Accepted for optional or excludable checks only, and never over an observed failure.",
+      "additionalProperties": {"$ref": "#/$defs/text"}
+    }
+  }
+}

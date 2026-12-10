@@ -25,12 +25,12 @@ Anthropic reviews each submission against quality/security standards. After revi
 
 ---
 
-## What our 16 plugins look like to a reviewer
+## What our 19 plugins look like to a reviewer
 
 The audit is clean as of commit `5cc2155+`:
 
 - Every `<plugin>/.claude-plugin/plugin.json` has: `name`, `version`, `description`, `author`, `repository` (with `directory` subpath), `homepage`, `keywords`, `license`
-- Root `.claude-plugin/marketplace.json` enumerates all 15 with `name`, `description`, `version`, `source`, `author`
+- Root `.claude-plugin/marketplace.json` enumerates all 19 with `name`, `description`, `version`, `source`, `author`
 - The repo has the canonical `claude-code-plugin` GitHub topic (which drives community aggregators like claudemarketplaces.com automatically)
 
 ## End-user install (today, before official-directory listing)

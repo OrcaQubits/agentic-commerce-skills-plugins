@@ -1,0 +1,78 @@
+{
+  "schema": "commerce-agent-workflows/mission-record",
+  "schema_version": "1.0",
+  "notice": "Fictional example. Replace every value.",
+  "representation": "buyer",
+  "goal": "Cook and drink on a weekend hike",
+  "scope": {
+    "market": "US",
+    "currency": "USD",
+    "language": "en"
+  },
+  "items": [
+    {
+      "need": "1 L water bottle",
+      "quantity": 2,
+      "variant_id": "NF-BTL-1L"
+    },
+    {
+      "need": "Small stove",
+      "quantity": 1,
+      "variant_id": "NF-STV-STD"
+    }
+  ],
+  "hard_constraints": [
+    "Delivered by ground"
+  ],
+  "whole_basket_limit": {
+    "amount": "100.00",
+    "currency": "USD"
+  },
+  "preferences": [
+    {
+      "statement": "Light items",
+      "label": "current"
+    },
+    {
+      "statement": "Blue where possible",
+      "label": "saved"
+    }
+  ],
+  "assumptions": [
+    "Two people are hiking"
+  ],
+  "quote": {
+    "quote_id": "Q-1",
+    "currency": "USD",
+    "lines": [
+      {
+        "variant_id": "NF-BTL-1L",
+        "quantity": 2,
+        "unit_price": "18.00"
+      },
+      {
+        "variant_id": "NF-STV-STD",
+        "quantity": 1,
+        "unit_price": "45.00"
+      }
+    ],
+    "goods": "81.00",
+    "discount": "0.00",
+    "shipping": "8.00",
+    "tax": "4.05",
+    "fees": "0.00",
+    "total": "93.05"
+  },
+  "authority": [
+    {
+      "action": "handoff",
+      "granted_by": "buyer",
+      "terms": "Prepare a checkout link; the buyer pays",
+      "expires": null
+    }
+  ],
+  "state": "handed-off",
+  "purchase_at": null,
+  "purchased_by": null,
+  "result": "Link given to the buyer. Not yet known to be purchased."
+}

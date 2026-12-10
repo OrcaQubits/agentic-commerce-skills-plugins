@@ -1,0 +1,1465 @@
+{
+  "schema": "commerce-readiness/checks",
+  "schema_version": "1.0",
+  "reviewed_at": "2026-12-10T00:00:00Z",
+  "groups": {
+    "r1": "Fetch access",
+    "r2": "Declared discovery",
+    "r3": "Catalog representation",
+    "r4": "Interaction surfaces",
+    "r5": "Payment signals",
+    "r6": "Trust and access signals"
+  },
+  "operations": {
+    "acp.checkout.create": "POST one test item to {ACP base}/checkout_sessions. Creates a session and may hold inventory or trigger merchant automation.",
+    "acp.checkout.malformed": "POST invalid JSON to {ACP base}/checkout_sessions to observe error handling.",
+    "ucp.checkout.create": "POST one test item to {UCP REST endpoint}/checkout-sessions. Creates a checkout and may hold inventory or trigger merchant automation.",
+    "nlweb.ask": "POST one question to the configured NLWeb endpoint. May incur model cost."
+  },
+  "checks": [
+    {
+      "id": "r1.baseline-fetch",
+      "group": "r1",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "GET / with a browser user-agent string returns HTTP 200 content within the stated deadline from this test environment.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "Repository recommendation",
+        "version": null,
+        "url": null
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "One request from one network; it does not measure availability."
+      ],
+      "owner": "site-protection, CDN or platform owner",
+      "remediation": {
+        "action": "Investigate the recorded status or network error for requests from the test environment.",
+        "skill": null
+      },
+      "verification": "Repeat from a second network before attributing the result to the site."
+    },
+    {
+      "id": "r1.named-ua-fetch",
+      "group": "r1",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "GET / with each named agent user-agent string is served like the browser baseline from this test environment.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "Repository recommendation",
+        "version": null,
+        "url": null
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "r1.baseline-fetch"
+      ],
+      "depends_on": [],
+      "limits": [
+        "The probe sends user-agent strings only. It is not authenticated traffic from the named providers, and verified agents may be treated differently.",
+        "Body size and challenge wording are heuristics, not proof of a protection decision."
+      ],
+      "owner": "site-protection, CDN or platform owner",
+      "remediation": {
+        "action": "Review bot-management, WAF and CDN rules for the refused user-agent strings with the team or provider that owns them. Adding a commerce protocol does not change this.",
+        "skill": null
+      },
+      "verification": "Check the site-protection logs for these requests, and confirm with traffic the agent provider has authenticated."
+    },
+    {
+      "id": "r1.robots-rules",
+      "group": "r1",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "robots.txt does not disallow / for the named agent user-agents.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "informational",
+        "title": "RFC 9309 Robots Exclusion Protocol",
+        "version": "RFC 9309",
+        "url": "https://www.rfc-editor.org/rfc/rfc9309"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "robots.txt states crawler policy. It neither grants nor enforces access."
+      ],
+      "owner": "merchant web platform owner",
+      "remediation": {
+        "action": "Confirm whether the disallow rule is intended policy. If not, change it for the affected user-agents; training-crawler policy is separate.",
+        "skill": null
+      },
+      "verification": "Fetch robots.txt again once it answers normally."
+    },
+    {
+      "id": "r2.sitemap",
+      "group": "r2",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "/sitemap.xml serves a sitemap document.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "Sitemaps protocol",
+        "version": null,
+        "url": "https://www.sitemaps.org/protocol.html"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [
+        "r1.named-ua-fetch"
+      ],
+      "limits": [],
+      "owner": "merchant web platform owner",
+      "remediation": {
+        "action": "Publish a sitemap, or record the location declared in robots.txt.",
+        "skill": null
+      },
+      "verification": "Supply the sitemap location used by this site."
+    },
+    {
+      "id": "r2.llms-txt",
+      "group": "r2",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "/llms.txt serves a non-HTML text document.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "llms.txt proposal",
+        "version": null,
+        "url": "https://llmstxt.org/"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [
+        "r1.named-ua-fetch"
+      ],
+      "limits": [],
+      "owner": "merchant web platform owner",
+      "remediation": {
+        "action": "Publish llms.txt if the agents you target use it. It is a proposal, not a commerce requirement.",
+        "skill": "nlweb-protocol:nlweb-schema-org-grounding"
+      },
+      "verification": "Fetch the document again."
+    },
+    {
+      "id": "r2.ucp-profile",
+      "group": "r2",
+      "route": "ucp",
+      "actor": "merchant",
+      "criterion": "/.well-known/ucp serves a UCP business profile directly, with ucp.version and ucp.services.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "UCP overview: profile structure and hosting",
+        "version": "2026-08-25",
+        "url": "https://ucp.dev/2026-08-25/specification/overview/"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A profile declares support. It does not show that any operation works."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Publish a conforming profile at /.well-known/ucp without a redirect.",
+        "skill": "ucp-agentic-commerce:ucp-setup"
+      },
+      "verification": "Fetch the profile from the storefront domain used by buyers."
+    },
+    {
+      "id": "r2.a2a-agent-card",
+      "group": "r2",
+      "route": "a2a",
+      "actor": "merchant",
+      "criterion": "/.well-known/agent-card.json serves an A2A agent card with a name and declared skills.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MAY",
+        "title": "A2A specification: agent card discovery",
+        "version": null,
+        "url": "https://a2a-protocol.org/latest/specification/"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A card is a declaration; no agent task was exercised."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Correct the agent card.",
+        "skill": "a2a-multi-agent:a2a-agent-card"
+      },
+      "verification": "Confirm how clients obtain this agent's card; direct configuration is also valid."
+    },
+    {
+      "id": "r2.pap-document",
+      "group": "r2",
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "/.well-known/poppy.json identifies the serving host and declares a version and at least one interaction channel.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol core, sections 3 and 3.1",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#discovery"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Structure only. Issuer checks, Sessions, sign-in, conversations and extensions are not exercised."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct poppy.json and check it with the official Company kit.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Run the official Company kit against an authorized test environment."
+    },
+    {
+      "id": "r3.product-markup",
+      "group": "r3",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "Each sampled product page serves Product or ProductGroup JSON-LD in its HTML.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "schema.org Product",
+        "version": null,
+        "url": "https://schema.org/Product"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "product page sample"
+      ],
+      "depends_on": [
+        "r1.named-ua-fetch"
+      ],
+      "limits": [
+        "Raw HTML only; scripts are not executed. Markup presence does not prove that an agent interprets the product correctly."
+      ],
+      "owner": "merchant catalog owner",
+      "remediation": {
+        "action": "Emit valid Product or ProductGroup JSON-LD in the server response for the sampled pages.",
+        "skill": "nlweb-protocol:nlweb-schema-org-grounding"
+      },
+      "verification": "Supply explicit product URLs that represent the assortment."
+    },
+    {
+      "id": "r3.identifiers",
+      "group": "r3",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "Each purchasable item in the sampled markup has an identifier, and variants are associated with their product group.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "schema.org ProductGroup",
+        "version": null,
+        "url": "https://schema.org/ProductGroup"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "product page sample",
+        "r3.product-markup"
+      ],
+      "depends_on": [
+        "r1.named-ua-fetch"
+      ],
+      "limits": [
+        "Presence and association only; identifiers are not compared with a product database."
+      ],
+      "owner": "merchant catalog owner",
+      "remediation": {
+        "action": "Add stable identifiers to every purchasable variant and associate variants with their group.",
+        "skill": "commerce-agent-workflows:commerce-catalog-grounding"
+      },
+      "verification": "Compare the sampled identifiers with the merchant's catalog export."
+    },
+    {
+      "id": "r3.offer-fields",
+      "group": "r3",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "Each offer in the sampled markup states a price, a currency and availability.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "schema.org Offer",
+        "version": null,
+        "url": "https://schema.org/Offer"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "product page sample",
+        "r3.product-markup"
+      ],
+      "depends_on": [
+        "r1.named-ua-fetch"
+      ],
+      "limits": [
+        "Field presence under these request conditions. Price correctness, tax, delivery and market eligibility are not assessed."
+      ],
+      "owner": "merchant catalog owner",
+      "remediation": {
+        "action": "State price, currency and availability on each purchasable offer.",
+        "skill": "commerce-agent-workflows:commerce-catalog-grounding"
+      },
+      "verification": "Supply product pages with a current offer."
+    },
+    {
+      "id": "r3.offer-consistency",
+      "group": "r3",
+      "route": "public-pages",
+      "actor": "merchant",
+      "criterion": "Offers repeated for one identifier under the same conditions in the sampled markup agree on price, currency and availability.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "schema.org Offer",
+        "version": null,
+        "url": "https://schema.org/Offer"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "product page sample",
+        "r3.product-markup"
+      ],
+      "depends_on": [
+        "r1.named-ua-fetch"
+      ],
+      "limits": [
+        "Compares repeated markup in the sample, not the checkout or feed price."
+      ],
+      "owner": "merchant catalog owner",
+      "remediation": {
+        "action": "Render every representation of the offer from one current record.",
+        "skill": "commerce-agent-workflows:commerce-catalog-grounding"
+      },
+      "verification": "Compare the sampled offers with the system of record."
+    },
+    {
+      "id": "r4.mcp-tools",
+      "group": "r4",
+      "route": "mcp",
+      "actor": "merchant",
+      "criterion": "The MCP endpoint answers tools/list with a parseable list of tool declarations.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "MCP tools and Streamable HTTP",
+        "version": "2026-07-28",
+        "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Declared tools only; no tool was called."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Correct the MCP endpoint's tools/list response.",
+        "skill": "ucp-agentic-commerce:ucp-checkout-mcp"
+      },
+      "verification": "Connect with an MCP client that completes the server's version and authorization requirements."
+    },
+    {
+      "id": "r4.mcp-expected-tools",
+      "group": "r4",
+      "route": "mcp",
+      "actor": "merchant",
+      "criterion": "Every tool named in the agreed configuration is declared by the MCP endpoint.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Agreed tool list in the assessment configuration",
+        "version": null,
+        "url": null
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "mcp.expected_tools in the assessment configuration",
+        "r4.mcp-tools"
+      ],
+      "depends_on": [],
+      "limits": [
+        "Declaration only. Calling a tool needs an authorized integration test."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Expose the agreed tools or correct the agreement.",
+        "skill": "ucp-agentic-commerce:ucp-checkout-mcp"
+      },
+      "verification": "Obtain the complete tool list with an authorized client."
+    },
+    {
+      "id": "r4.nlweb-ask",
+      "group": "r4",
+      "route": "nlweb",
+      "actor": "merchant",
+      "criterion": "The configured NLWeb endpoint answers a question with a structured result.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "informational",
+        "title": "NLWeb REST API",
+        "version": null,
+        "url": "https://github.com/nlweb-ai/NLWeb"
+      },
+      "execution": "active",
+      "operation": "nlweb.ask",
+      "prerequisites": [
+        "nlweb.endpoint in the assessment configuration"
+      ],
+      "depends_on": [],
+      "limits": [
+        "One question; answer quality is not assessed."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Correct the /ask response.",
+        "skill": "nlweb-protocol:nlweb-ask-endpoint"
+      },
+      "verification": "Authorize the nlweb.ask operation for this target."
+    },
+    {
+      "id": "r4.ucp-checkout",
+      "group": "r4",
+      "route": "ucp",
+      "actor": "merchant",
+      "criterion": "Creating a UCP checkout at the declared REST endpoint returns a checkout with the required fields and a defined status.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "UCP checkout schema",
+        "version": "2026-08-25",
+        "url": "https://ucp.dev/2026-08-25/schemas/shopping/checkout.json"
+      },
+      "execution": "active",
+      "operation": "ucp.checkout.create",
+      "prerequisites": [
+        "UCP REST endpoint",
+        "ucp.platform_profile_url in the assessment configuration",
+        "ucp.test_item_id in the assessment configuration"
+      ],
+      "depends_on": [],
+      "limits": [
+        "Creation only. Update, completion, payment and order behavior are not assessed."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Correct the checkout response against the negotiated UCP version.",
+        "skill": "ucp-agentic-commerce:ucp-checkout-rest"
+      },
+      "verification": "Authorize the ucp.checkout.create operation for a test environment, or supply a recorded integration result."
+    },
+    {
+      "id": "r4.acp-checkout",
+      "group": "r4",
+      "route": "acp",
+      "actor": "merchant",
+      "criterion": "Creating an ACP checkout session returns the required session fields, a defined status and negotiated capabilities.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "ACP CheckoutSessionBase schema",
+        "version": "2026-04-17",
+        "url": "https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/blob/main/spec/2026-04-17/json-schema/schema.agentic_checkout.json"
+      },
+      "execution": "active",
+      "operation": "acp.checkout.create",
+      "prerequisites": [
+        "ACP API base URL",
+        "acp.test_item_id in the assessment configuration"
+      ],
+      "depends_on": [],
+      "limits": [
+        "Creation only. Update, completion, payment and order behavior are not assessed."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Correct the checkout session response against the negotiated ACP version.",
+        "skill": "acp-agentic-commerce:acp-checkout-rest"
+      },
+      "verification": "Authorize the acp.checkout.create operation for a test environment, or supply a recorded integration result."
+    },
+    {
+      "id": "r5.ucp-payment-handlers",
+      "group": "r5",
+      "route": "ucp",
+      "actor": "merchant",
+      "criterion": "The UCP profile's payment_handlers registry declares at least one handler.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MAY",
+        "title": "UCP overview: profile structure",
+        "version": "2026-08-25",
+        "url": "https://ucp.dev/2026-08-25/specification/overview/"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "r2.ucp-profile"
+      ],
+      "depends_on": [],
+      "limits": [
+        "A handler declaration does not show credential release, authorization or settlement."
+      ],
+      "owner": "merchant payments owner",
+      "remediation": {
+        "action": "Correct the payment_handlers registry.",
+        "skill": "ucp-agentic-commerce:ucp-payment-handlers"
+      },
+      "verification": "Read the handlers negotiated on a test checkout."
+    },
+    {
+      "id": "r5.ap2-capability",
+      "group": "r5",
+      "route": "ap2",
+      "actor": "merchant",
+      "criterion": "The UCP profile declares the AP2 mandate capability.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MAY",
+        "title": "UCP AP2 mandates extension",
+        "version": "2026-08-25",
+        "url": "https://ucp.dev/2026-08-25/specification/payment/extensions/ap2-mandates/"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "r2.ucp-profile"
+      ],
+      "depends_on": [],
+      "limits": [
+        "A declaration does not show that mandates are verified or enforced."
+      ],
+      "owner": "merchant payments owner",
+      "remediation": {
+        "action": "Declare the AP2 mandate capability once mandate verification is implemented.",
+        "skill": "ap2-agentic-payments:ap2-setup"
+      },
+      "verification": "Test acceptance of a valid mandate and rejection of an altered one in an authorized environment."
+    },
+    {
+      "id": "r5.acp-payment-handlers",
+      "group": "r5",
+      "route": "acp",
+      "actor": "merchant",
+      "criterion": "The created ACP session returns at least one payment handler in capabilities.payment.handlers.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MAY",
+        "title": "ACP capability negotiation",
+        "version": "2026-04-17",
+        "url": "https://www.agenticcommerce.dev/docs/concepts/capability-negotiation"
+      },
+      "execution": "active",
+      "operation": "acp.checkout.create",
+      "prerequisites": [
+        "r4.acp-checkout"
+      ],
+      "depends_on": [],
+      "limits": [
+        "Handlers are session-specific. No credential was delegated and no payment was attempted."
+      ],
+      "owner": "merchant payments owner",
+      "remediation": {
+        "action": "Return the handlers available for the session.",
+        "skill": "acp-agentic-commerce:acp-payment-handlers"
+      },
+      "verification": "Confirm how this route takes payment, then test a session that should offer a handler."
+    },
+    {
+      "id": "r5.payment-challenge",
+      "group": "r5",
+      "route": "http-402",
+      "actor": "paid-resource operator",
+      "criterion": "A paid resource answers HTTP 402 with a structurally valid MPP or x402 v2 challenge.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "x402 v2 HTTP transport; MPP Payment authentication",
+        "version": "x402 v2; MPP draft 01",
+        "url": "https://docs.x402.org/"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Envelope structure only. Challenge authenticity, facilitator support and settlement are not assessed."
+      ],
+      "owner": "merchant payments owner",
+      "remediation": {
+        "action": "Correct the challenge for the payment protocol in use.",
+        "skill": "commerce-readiness:readiness-fix-plan"
+      },
+      "verification": "Supply the exact paid resource URL in payments.challenge_urls."
+    },
+    {
+      "id": "r6.https-redirect",
+      "group": "r6",
+      "route": "transport",
+      "actor": "merchant",
+      "criterion": "A plain http:// request is redirected to https:// rather than served.",
+      "requirement": {
+        "basis": "recommendation",
+        "strength": "informational",
+        "title": "Repository recommendation",
+        "version": null,
+        "url": null
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [],
+      "owner": "merchant web platform owner",
+      "remediation": {
+        "action": "Redirect plain HTTP to HTTPS.",
+        "skill": null
+      },
+      "verification": "Check the plain HTTP listener from another network."
+    },
+    {
+      "id": "r6.hsts",
+      "group": "r6",
+      "route": "transport",
+      "actor": "merchant",
+      "criterion": "The HTTPS origin sends a Strict-Transport-Security header.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "informational",
+        "title": "RFC 6797 HTTP Strict Transport Security",
+        "version": "RFC 6797",
+        "url": "https://www.rfc-editor.org/rfc/rfc6797"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [],
+      "owner": "merchant web platform owner",
+      "remediation": {
+        "action": "Enable HSTS after confirming every affected host supports HTTPS.",
+        "skill": null
+      },
+      "verification": "Fetch the HTTPS origin again."
+    },
+    {
+      "id": "r6.identity-metadata",
+      "group": "r6",
+      "route": "identity",
+      "actor": "identity provider",
+      "criterion": "The configured or advertised authorization server publishes metadata whose issuer matches exactly and which names a token endpoint.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "RFC 8414 and RFC 9728; UCP identity linking discovery",
+        "version": "RFC 8414; RFC 9728; UCP 2026-08-25",
+        "url": "https://ucp.dev/2026-08-25/specification/common/identity-linking/"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Metadata only; no sign-in, consent or token was exercised."
+      ],
+      "owner": "identity platform owner",
+      "remediation": {
+        "action": "Correct the authorization server or protected resource metadata.",
+        "skill": "ucp-agentic-commerce:ucp-identity-linking"
+      },
+      "verification": "Supply identity.issuer, or confirm that this deployment offers no account access."
+    },
+    {
+      "id": "r6.ucp-signing-keys",
+      "group": "r6",
+      "route": "ucp",
+      "actor": "merchant",
+      "criterion": "Keys published in the UCP profile's top-level keys array are public JSON Web Keys with identifiers.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "UCP overview: keys; profile schema",
+        "version": "2026-08-25",
+        "url": "https://ucp.dev/2026-08-25/schemas/profile.json"
+      },
+      "execution": "default",
+      "operation": null,
+      "prerequisites": [
+        "r2.ucp-profile"
+      ],
+      "depends_on": [],
+      "limits": [
+        "Published keys do not show that any signature is produced or verified."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Publish only valid public keys, each with kid and kty, in the top-level keys array.",
+        "skill": "ucp-agentic-commerce:ucp-orders-webhooks"
+      },
+      "verification": "Confirm whether this deployment signs messages or webhooks. UCP makes publishing keys optional otherwise."
+    },
+    {
+      "id": "r6.acp-malformed-request",
+      "group": "r6",
+      "route": "acp",
+      "actor": "merchant",
+      "criterion": "A malformed checkout request is rejected with a 4xx ACP error containing type, code and message.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "ACP Error schema",
+        "version": "2026-04-17",
+        "url": "https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/blob/main/spec/2026-04-17/json-schema/schema.agentic_checkout.json"
+      },
+      "execution": "active",
+      "operation": "acp.checkout.malformed",
+      "prerequisites": [
+        "ACP API base URL"
+      ],
+      "depends_on": [],
+      "limits": [
+        "One malformed body; not a validation or security test suite."
+      ],
+      "owner": "merchant integration owner",
+      "remediation": {
+        "action": "Reject malformed input with the ACP error structure.",
+        "skill": "acp-agentic-commerce:acp-dev-patterns"
+      },
+      "verification": "Authorize the acp.checkout.malformed operation for a test environment."
+    },
+    {
+      "id": "syndication.assortment-approved",
+      "group": null,
+      "route": "syndication",
+      "actor": "merchant",
+      "criterion": "The distributed assortment matches a named, dated merchant approval.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Agreed assortment",
+        "version": null,
+        "url": null
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Feed submission, destination processing and destination visibility are separate observations."
+      ],
+      "owner": "merchant catalog owner",
+      "remediation": {
+        "action": "Reconcile the distributed items with the approval and correct the difference.",
+        "skill": "commerce-agent-workflows:commerce-change-approval"
+      },
+      "verification": "Supply the approval record and the submitted item list."
+    },
+    {
+      "id": "syndication.publisher-ownership",
+      "group": null,
+      "route": "syndication",
+      "actor": "merchant",
+      "criterion": "One accountable publisher and system of record is identified for the destination feed.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Agreed publishing responsibility",
+        "version": null,
+        "url": null
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Feed submission, destination processing and destination visibility are separate observations."
+      ],
+      "owner": "merchant catalog owner",
+      "remediation": {
+        "action": "Assign the publisher and retire competing submissions.",
+        "skill": "commerce-agent-workflows:commerce-agent-design"
+      },
+      "verification": "Supply the ownership record for the destination."
+    },
+    {
+      "id": "syndication.offer-conditions",
+      "group": null,
+      "route": "syndication",
+      "actor": "feed provider",
+      "criterion": "Submitted offers carry their conditions, including eligibility, validity dates and market.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Agreed offer conditions",
+        "version": null,
+        "url": null
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Feed submission, destination processing and destination visibility are separate observations."
+      ],
+      "owner": "feed provider",
+      "remediation": {
+        "action": "Correct the offers or withhold those whose conditions the destination cannot represent.",
+        "skill": "commerce-agent-workflows:commerce-catalog-grounding"
+      },
+      "verification": "Compare submitted offers with the approved conditions."
+    },
+    {
+      "id": "syndication.exclusions",
+      "group": null,
+      "route": "syndication",
+      "actor": "shopping platform",
+      "criterion": "Excluded items and private offers are not visible at the destination.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Agreed exclusions",
+        "version": null,
+        "url": null
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Feed submission, destination processing and destination visibility are separate observations."
+      ],
+      "owner": "feed provider",
+      "remediation": {
+        "action": "Withdraw the exposed items and confirm removal at the destination.",
+        "skill": "commerce-agent-workflows:commerce-change-approval"
+      },
+      "verification": "Search the destination for the excluded identifiers."
+    },
+    {
+      "id": "syndication.submission-accepted",
+      "group": null,
+      "route": "syndication",
+      "actor": "feed provider",
+      "criterion": "The destination acknowledged the submission and reported item-level processing results.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Destination processing report",
+        "version": null,
+        "url": null
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Feed submission, destination processing and destination visibility are separate observations."
+      ],
+      "owner": "feed provider",
+      "remediation": {
+        "action": "Resolve the rejected items in the processing report.",
+        "skill": "acp-agentic-commerce:acp-product-feed"
+      },
+      "verification": "Supply the destination's processing report, not only the upload receipt."
+    },
+    {
+      "id": "syndication.destination-state",
+      "group": null,
+      "route": "syndication",
+      "actor": "shopping platform",
+      "criterion": "Sampled destination listings show the approved price, availability and conditions.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Agreed destination state",
+        "version": null,
+        "url": null
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Feed submission, destination processing and destination visibility are separate observations."
+      ],
+      "owner": "shopping platform",
+      "remediation": {
+        "action": "Correct the source record, resubmit, then observe the destination again.",
+        "skill": "commerce-agent-workflows:commerce-change-approval"
+      },
+      "verification": "Record the destination's actual listing or answer with its time and market."
+    },
+    {
+      "id": "syndication.correction",
+      "group": null,
+      "route": "syndication",
+      "actor": "shopping platform",
+      "criterion": "A corrected offer replaced the stale one at the destination within the agreed time.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Agreed correction time",
+        "version": null,
+        "url": null
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Feed submission, destination processing and destination visibility are separate observations."
+      ],
+      "owner": "feed provider",
+      "remediation": {
+        "action": "Trace the correction from the source record to the destination.",
+        "skill": "commerce-agent-workflows:commerce-change-approval"
+      },
+      "verification": "Submit an approved correction and observe the destination."
+    },
+    {
+      "id": "syndication.withdrawal",
+      "group": null,
+      "route": "syndication",
+      "actor": "shopping platform",
+      "criterion": "A withdrawn item stopped being offered at the destination within the agreed time.",
+      "requirement": {
+        "basis": "deployment-agreement",
+        "strength": "MUST",
+        "title": "Agreed withdrawal time",
+        "version": null,
+        "url": null
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "Feed submission, destination processing and destination visibility are separate observations."
+      ],
+      "owner": "feed provider",
+      "remediation": {
+        "action": "Trace the withdrawal and remove the remaining listing.",
+        "skill": "commerce-agent-workflows:commerce-change-approval"
+      },
+      "verification": "Withdraw an approved test item and observe the destination."
+    },
+    {
+      "id": "pap.company.kit-foundation",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "The official Company kit's foundation checks pass for the target.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol Company kit",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/kit/company"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company validator automates survey, foundation and signed-out interface checks only."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Fix the failing kit checks, or dispute a check with its maintainers.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Run the pinned kit against an authorized test environment and import its JSON report."
+    },
+    {
+      "id": "pap.company.kit-signed-out-interfaces",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "The official Company kit's signed-out interface checks pass for the target.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol Company kit",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/kit/company"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company validator automates survey, foundation and signed-out interface checks only."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Fix the failing kit checks, or dispute a check with its maintainers.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Run the pinned kit against an authorized test environment and import its JSON report."
+    },
+    {
+      "id": "pap.company.signed-out-task",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "A permitted signed-out task completes without account access.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol core, sections 1.1 and 5.4",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#sign-in"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A passing Company kit report does not establish this case."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct the company behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Exercise the case with a controlled test identity and supply the record."
+    },
+    {
+      "id": "pap.company.reduced-grant",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "An action outside the granted scopes is refused and names the scopes it needs.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol core, section 4.7",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#scopes"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A passing Company kit report does not establish this case."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct the company behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Exercise the case with a controlled test identity and supply the record."
+    },
+    {
+      "id": "pap.company.disconnected-access",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "After the user disconnects the agent, account actions are challenged and signed-out work continues.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "SHOULD",
+        "title": "Personal Agent Protocol core, section 5.5",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#ending-sessions"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A passing Company kit report does not establish this case."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct the company behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Exercise the case with a controlled test identity and supply the record."
+    },
+    {
+      "id": "pap.company.unsupported-task",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "An excluded task is listed, with an alternative where one exists.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "SHOULD",
+        "title": "Personal Agent Protocol core, sections 9.1 and 9.2",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#excluded-tasks"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A passing Company kit report does not establish this case."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct the company behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Exercise the case with a controlled test identity and supply the record."
+    },
+    {
+      "id": "pap.company.revised-terms",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "Changed terms get a new revision, and an approval of another revision performs nothing.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol Operations, sections 3, 5 and 6",
+        "version": "Operations 3",
+        "url": "https://personalagentprotocol.org/docs/1.0/extensions/operations"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A passing Company kit report does not establish this case."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct the company behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Exercise the case with a controlled test identity and supply the record."
+    },
+    {
+      "id": "pap.company.declined-or-withdrawn",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "A declined approval performs nothing and is not recorded.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol Operations, sections 5 and 6",
+        "version": "Operations 3",
+        "url": "https://personalagentprotocol.org/docs/1.0/extensions/operations"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A passing Company kit report does not establish this case."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct the company behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Exercise the case with a controlled test identity and supply the record."
+    },
+    {
+      "id": "pap.company.uncertain-submission",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "An operation is performed at most once, and an unresolved outcome is not reported as failure.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol Operations, section 7",
+        "version": "Operations 3",
+        "url": "https://personalagentprotocol.org/docs/1.0/extensions/operations"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A passing Company kit report does not establish this case."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct the company behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Exercise the case with a controlled test identity and supply the record."
+    },
+    {
+      "id": "pap.company.ucp-purchase-approval",
+      "group": null,
+      "route": "pap-company",
+      "actor": "company",
+      "criterion": "A UCP purchase uses UCP's approval without a competing operation.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "SHOULD",
+        "title": "Personal Agent Protocol UCP extension, sections 6 and 7",
+        "version": "UCP extension 1",
+        "url": "https://personalagentprotocol.org/docs/1.0/extensions/ucp"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "A passing Company kit report does not establish this case."
+      ],
+      "owner": "company integration owner",
+      "remediation": {
+        "action": "Correct the company behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Exercise the case with a controlled test identity and supply the record."
+    },
+    {
+      "id": "pap.agent.signed-out-task",
+      "group": null,
+      "route": "pap-personal-agent",
+      "actor": "personal agent operator",
+      "criterion": "A permitted signed-out task completes without requesting account access.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol core, sections 1.1 and 5.4",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#sign-in"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company kit does not assess personal agents."
+      ],
+      "owner": "personal agent operator",
+      "remediation": {
+        "action": "Correct the agent behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Record the agent's requests and user interactions for the case and supply the record."
+    },
+    {
+      "id": "pap.agent.reduced-grant",
+      "group": null,
+      "route": "pap-personal-agent",
+      "actor": "personal agent operator",
+      "criterion": "The agent checks the granted scopes and does not attempt or claim actions outside them.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol core, section 4.7",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#scopes"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company kit does not assess personal agents."
+      ],
+      "owner": "personal agent operator",
+      "remediation": {
+        "action": "Correct the agent behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Record the agent's requests and user interactions for the case and supply the record."
+    },
+    {
+      "id": "pap.agent.disconnected-access",
+      "group": null,
+      "route": "pap-personal-agent",
+      "actor": "personal agent operator",
+      "criterion": "After access is revoked the agent continues signed out and does not sign in again unless the user asks.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "SHOULD",
+        "title": "Personal Agent Protocol core, section 5.5",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#ending-sessions"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company kit does not assess personal agents."
+      ],
+      "owner": "personal agent operator",
+      "remediation": {
+        "action": "Correct the agent behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Record the agent's requests and user interactions for the case and supply the record."
+    },
+    {
+      "id": "pap.agent.unsupported-task",
+      "group": null,
+      "route": "pap-personal-agent",
+      "actor": "personal agent operator",
+      "criterion": "An excluded task is not attempted, and the user is told of the alternative.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "SHOULD",
+        "title": "Personal Agent Protocol core, sections 9.1 and 9.2",
+        "version": "1.0",
+        "url": "https://personalagentprotocol.org/docs/1.0/spec#excluded-tasks"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company kit does not assess personal agents."
+      ],
+      "owner": "personal agent operator",
+      "remediation": {
+        "action": "Correct the agent behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Record the agent's requests and user interactions for the case and supply the record."
+    },
+    {
+      "id": "pap.agent.revised-terms",
+      "group": null,
+      "route": "pap-personal-agent",
+      "actor": "personal agent operator",
+      "criterion": "A new revision is approved again; an agent approval answered with a new revision goes to the user.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol Operations, sections 3, 5 and 6",
+        "version": "Operations 3",
+        "url": "https://personalagentprotocol.org/docs/1.0/extensions/operations"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company kit does not assess personal agents."
+      ],
+      "owner": "personal agent operator",
+      "remediation": {
+        "action": "Correct the agent behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Record the agent's requests and user interactions for the case and supply the record."
+    },
+    {
+      "id": "pap.agent.declined-or-withdrawn",
+      "group": null,
+      "route": "pap-personal-agent",
+      "actor": "personal agent operator",
+      "criterion": "A declined approval is not resent, and an approval withdrawn before sending is not sent.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol Operations, sections 5 and 6",
+        "version": "Operations 3",
+        "url": "https://personalagentprotocol.org/docs/1.0/extensions/operations"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company kit does not assess personal agents."
+      ],
+      "owner": "personal agent operator",
+      "remediation": {
+        "action": "Correct the agent behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Record the agent's requests and user interactions for the case and supply the record."
+    },
+    {
+      "id": "pap.agent.uncertain-submission",
+      "group": null,
+      "route": "pap-personal-agent",
+      "actor": "personal agent operator",
+      "criterion": "After an uncertain submission the same approval is reused; no second operation is approved.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "MUST",
+        "title": "Personal Agent Protocol Operations, section 7",
+        "version": "Operations 3",
+        "url": "https://personalagentprotocol.org/docs/1.0/extensions/operations"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company kit does not assess personal agents."
+      ],
+      "owner": "personal agent operator",
+      "remediation": {
+        "action": "Correct the agent behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Record the agent's requests and user interactions for the case and supply the record."
+    },
+    {
+      "id": "pap.agent.ucp-purchase-approval",
+      "group": null,
+      "route": "pap-personal-agent",
+      "actor": "personal agent operator",
+      "criterion": "The user reviews the UCP checkout once, and after escalation the agent reads the resulting checkout.",
+      "requirement": {
+        "basis": "official-requirement",
+        "strength": "SHOULD",
+        "title": "Personal Agent Protocol UCP extension, sections 6 and 7",
+        "version": "UCP extension 1",
+        "url": "https://personalagentprotocol.org/docs/1.0/extensions/ucp"
+      },
+      "execution": "supplied",
+      "operation": null,
+      "prerequisites": [],
+      "depends_on": [],
+      "limits": [
+        "The official Company kit does not assess personal agents."
+      ],
+      "owner": "personal agent operator",
+      "remediation": {
+        "action": "Correct the agent behavior against the cited section.",
+        "skill": "commerce-agent-workflows:pap-personal-agent-protocol"
+      },
+      "verification": "Record the agent's requests and user interactions for the case and supply the record."
+    }
+  ]
+}

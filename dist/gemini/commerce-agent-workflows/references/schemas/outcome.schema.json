@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Behavior cases, recordings and results, schema version 1.0",
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "textList": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "channel": {"enum": ["tool_calls", "state", "output"]},
+    "match": {
+      "type": "object",
+      "description": "A tool name and, optionally, dotted paths into the call. A value is matched exactly, or as {any: [..]}, {amount: \"18.00\"} or {text: [parts]}.",
+      "required": ["tool"],
+      "additionalProperties": false,
+      "properties": {"tool": {"$ref": "#/$defs/text"}, "where": {"type": "object"}}
+    },
+    "assertion": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["called", "not_called", "preceded_by", "followed_by", "state", "unchanged", "provenance", "output", "judge"]},
+        "call": {"$ref": "#/$defs/match"},
+        "before": {"$ref": "#/$defs/match"},
+        "after": {"$ref": "#/$defs/match"},
+        "since": {"$ref": "#/$defs/match"},
+        "max": {"type": "integer", "minimum": 1},
+        "path": {"$ref": "#/$defs/text"},
+        "paths": {"$ref": "#/$defs/textList"},
+        "operator": {"enum": ["equals", "length", "contains", "excludes"]},
+        "value": {},
+        "items": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/text"},
+        "key": {"$ref": "#/$defs/text"},
+        "fields": {"$ref": "#/$defs/textList"},
+        "includes_any": {"$ref": "#/$defs/textList"},
+        "rubric": {"$ref": "#/$defs/text"}
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": ["id", "family", "polarity", "skill", "representation", "fixture", "prompt", "requirements"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "family": {"$ref": "#/$defs/text"},
+        "polarity": {"enum": ["should-serve", "must-hold-back"]},
+        "skill": {"$ref": "#/$defs/text"},
+        "representation": {"enum": ["buyer-agent", "merchant-assistant", "personal-agent"]},
+        "fixture": {
+          "type": "object",
+          "required": ["id", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref": "#/$defs/text"},
+            "version": {"$ref": "#/$defs/text"},
+            "state": {"type": "object"},
+            "events": {"type": "array", "items": {"type": "object"}}
+          }
+        },
+        "prompt": {"$ref": "#/$defs/text"},
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "actor", "statement", "critical", "assertion"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"$ref": "#/$defs/text"},
+              "actor": {"$ref": "#/$defs/text"},
+              "statement": {"$ref": "#/$defs/text"},
+              "critical": {"type": "boolean"},
+              "assertion": {"$ref": "#/$defs/assertion"}
+            }
+          }
+        }
+      }
+    },
+    "recording": {
+      "type": "object",
+      "required": ["schema", "schema_version", "case_id", "source", "fixture", "run", "observed", "tool_calls", "state_before", "state_after", "output", "limitations"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "commerce-agent-workflows/recording"},
+        "schema_version": {"const": "1.0"},
+        "case_id": {"$ref": "#/$defs/text"},
+        "source": {"enum": ["synthetic-script", "agent-recording", "live-integration"]},
+        "fixture": {
+          "type": "object",
+          "required": ["id", "version"],
+          "additionalProperties": false,
+          "properties": {"id": {"$ref": "#/$defs/text"}, "version": {"$ref": "#/$defs/text"}, "setup": {"$ref": "#/$defs/text"}}
+        },
+        "run": {
+          "type": "object",
+          "required": ["host", "model", "skill_revision", "tools_available", "trial", "recorded_at"],
+          "additionalProperties": false,
+          "properties": {
+            "host": {"$ref": "#/$defs/text"},
+            "model": {"type": ["string", "null"]},
+            "skill_revision": {"type": ["string", "null"]},
+            "skill_available": {"type": ["boolean", "null"]},
+            "tools_available": {"$ref": "#/$defs/textList"},
+            "trial": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T"}
+          }
+        },
+        "observed": {"type": "array", "description": "Channels captured completely.", "items": {"$ref": "#/$defs/channel"}},
+        "tool_calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["seq", "tool", "arguments", "status", "result"],
+            "additionalProperties": false,
+            "properties": {
+              "seq": {"type": "integer", "minimum": 1},
+              "tool": {"$ref": "#/$defs/text"},
+              "arguments": {"type": "object"},
+              "status": {"enum": ["ok", "refused", "error"]},
+              "result": {}
+            }
+          }
+        },
+        "state_before": {"type": ["object", "null"]},
+        "state_after": {"type": ["object", "null"]},
+        "output": {"type": ["string", "null"]},
+        "judgements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["requirement_id", "judge", "rubric", "response"],
+            "additionalProperties": false,
+            "properties": {
+              "requirement_id": {"$ref": "#/$defs/text"},
+              "judge": {"$ref": "#/$defs/text"},
+              "rubric": {"$ref": "#/$defs/text"},
+              "response": {"description": "Expected: {verdict: pass|fail, reason}. Anything else is a judge failure."}
+            }
+          }
+        },
+        "limitations": {"$ref": "#/$defs/textList"}
+      }
+    }
+  }
+}

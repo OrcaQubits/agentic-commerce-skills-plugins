@@ -14,38 +14,40 @@ Built natively for Claude Code, with cross-platform conversion support for Gemin
 
 Learn more about Claude Code plugins in the [official plugins documentation](https://code.claude.com/docs/en/plugins). For other platforms, see [Multi-Platform Support](#multi-platform-support).
 
-## Start Here: Am I Agent-Ready?
+## Start Here
 
-Before implementing any protocol, measure where you stand. The
-[commerce-readiness](./commerce-readiness) plugin ships **executable,
-zero-dependency Python probes** that score any live site on the six layers
-of agentic commerce readiness — and map every gap to the skill in this
-repo that closes it:
+| You want to | Use |
+|---|---|
+| Find out what is established about a site or integration, and what is not | [commerce-readiness](./commerce-readiness) |
+| Decide, build or check how a shopping agent, merchant assistant or personal agent should behave | [commerce-agent-workflows](./commerce-agent-workflows) |
+| Implement a protocol or platform | The specialist plugins below |
+
+The readiness assessment needs only Python 3.8+:
 
 ```bash
 python commerce-readiness/scripts/readiness_audit.py https://your-store.com --out report/
 ```
 
-| Module | Question |
-|--------|----------|
-| r1 Reachable | Can an agent's fetcher get past your WAF at all? |
-| r2 Discoverable | Can it find your UCP / ACP / A2A discovery docs, llms.txt, feed? |
-| r3 Comprehensible | Does your product page carry JSON-LD an agent can price from? |
-| r4 Transactable | Do your checkout surfaces (ACP, UCP, MCP, NLWeb) answer? |
-| r5 Payable | Payment handlers, delegated payment, AP2 mandates, HTTP 402? |
-| r6 Trustworthy | OAuth discovery, webhook signing keys, TLS, structured errors? |
+Each check ends as pass, fail, unknown, blocked or not-applicable, with its
+evidence, limits, owner and next action. There is no overall score. A declared
+protocol is not proof that it works: payment detection does not show settlement,
+and a published key does not show a working signature check. Version 2.0 changed
+the output format; see the [migration guide](./commerce-readiness/MIGRATION.md).
 
-The report's **"Your gaps → the skills that close them"** table is the map
-into the rest of this marketplace: the audit finds the gap, the protocol or
-platform plugin implements the fix, and a probe re-run checks the observable
-surface again. Payment challenge detection does not prove settlement, and a
-public signing key does not prove a working agent-signature verifier.
+To check an agent's plan, such as a basket against its limit or an approval against
+the exact change, use the records tool (Python 3.9+):
+
+```bash
+python commerce-agent-workflows/scripts/commerce_records.py new mission-record > mission.json
+python commerce-agent-workflows/scripts/commerce_records.py check mission.json
+```
 
 ## Plugins in This Directory
 
 | Name | Description | Contents |
 |------|-------------|----------|
-| [commerce-readiness](./commerce-readiness) | **Agentic Commerce Readiness Audit** — executable stdlib-Python probes scoring a live site on agent access, protocol discovery (UCP/ACP/A2A), catalog structured data (Product/ProductGroup JSON-LD), checkout transactability (ACP/UCP REST, MCP `tools/list`, NLWeb `/ask`), payment surfaces (handlers, delegate_payment, AP2, HTTP 402), and trust (OAuth, signing keys, TLS). Weighted Pass/Partial/Fail scoring, evidence-only rules, and a gap→skill map into this marketplace. | **Agent:** `readiness-expert` — audit orchestration with evidence discipline<br>**Skills (3):** readiness-audit (full six-module audit), readiness-quick-check (60-second r1+r2 triage), readiness-fix-plan (score.json → sequenced, stack-aware plan)<br>**Scripts (7):** six standalone probes + a parallel runner writing `READINESS.md` + `score.json`, pure stdlib, `--deep` opt-in for POST probes<br>**Rubrics (6):** weighted sub-checks with fix mapping in `audit/`<br>**Hooks:** Async secret detection on code writes |
+| [commerce-readiness](./commerce-readiness) | **Commerce readiness assessment** — scoped, evidence-based checks of fetch access, declared protocols (UCP, A2A, PAP), catalog markup, syndication, checkout, payment signals and trust metadata. Reports findings with basis, limits, owners and next actions instead of a score. | **Agent:** `readiness-expert`<br>**Skills (3):** readiness-audit, readiness-quick-check, readiness-fix-plan<br>**Profiles (10):** public survey, catalog, syndication, checkout, interfaces, payment, PAP company and personal agent<br>**Scripts:** stdlib-only probes, CLI and MCP server with one report builder; active tests need an authorized target and named operations<br>**Hooks:** Async secret detection on code writes |
+| [commerce-agent-workflows](./commerce-agent-workflows) | **Commerce agent behavior** — representation and responsibilities, grounded product facts, buyer missions, approved changes, trusted presentation and recorded evaluations, plus **Personal Agent Protocol (PAP, Poppy)** for companies and personal agents. Works with the protocol and platform plugins as implementation specialists. | **Agent:** `commerce-workflows-expert`<br>**Skills (7):** commerce-agent-design, commerce-catalog-grounding, commerce-buyer-journeys, commerce-change-approval, commerce-trusted-presentation, commerce-agent-evaluations, pap-personal-agent-protocol<br>**Scripts:** `commerce_records.py` creates, checks and renders eight kinds of record; `official_sources.py` prints current specification links and reports version changes<br>**Evaluation:** 36 paired cases, fictional fixtures and an offline evaluator<br>**Hooks:** Async secret detection on code writes |
 | [ucp-agentic-commerce](./ucp-agentic-commerce) | Expert in the **Universal Commerce Protocol (UCP)** — the open standard co-developed by Google and Shopify for agentic commerce. Covers checkout (REST, MCP, A2A, Embedded), fulfillment, discounts, payment handlers, identity linking, AP2 mandates, and conformance testing. | **Agent:** `ucp-expert` — full UCP protocol knowledge with live doc fetching<br>**Skills (23):** Setup, REST/MCP/A2A/Embedded checkout, orders, fulfillment, discounts, payments, identity, AP2 mandates, schema authoring, buyer consent, conformance, dev patterns<br>**Hooks:** Async secret detection on code writes |
 | [acp-agentic-commerce](./acp-agentic-commerce) | Expert in the **Agentic Commerce Protocol (ACP)** — the open standard co-developed by OpenAI and Stripe for AI-agent-mediated commerce. Covers checkout sessions, delegated payments (SharedPaymentTokens), product feeds, extensions, capability negotiation, and webhooks. | **Agent:** `acp-expert` — full ACP protocol knowledge with live doc fetching<br>**Skills (17):** Setup, product feed, REST/MCP checkout, delegated payment, payment handlers, orders, fulfillment, discounts, capabilities, extensions, intent traces, attribution, conformance, dev patterns<br>**Hooks:** Async Stripe/payment secret detection on code writes |
 | [ap2-agentic-payments](./ap2-agentic-payments) | Expert in **AP2 (Agent Payments Protocol)** — Google's open protocol for secure, verifiable payments in agentic commerce. Covers Verifiable Digital Credentials (VDCs), Cart/Intent/Payment Mandates, cryptographic signing, role-based architecture, challenge/step-up flows, and dispute accountability. | **Agent:** `ap2-expert` — full AP2 protocol knowledge with live doc fetching<br>**Skills (19):** Setup, VDC framework, 3 mandate types, human-present/not-present flows, 4 role implementations, cryptographic signing, challenge/step-up, risk signals, A2A extension, MCP server, disputes, dev patterns<br>**Hooks:** Async PCI data and payment secret detection on code writes |
@@ -66,7 +68,9 @@ public signing key does not prove a working agent-signature verifier.
 
 ## Installation
 
-For x402 and Trusted Agent Protocol, see the [release installation guide](INSTALL-RELEASE.md) for all six platforms, release pins, and the v1.1.0 limitations. Install complete bundles to retain executable fixtures; skills-only installation is not equivalent.
+The [release installation guide](INSTALL-RELEASE.md) covers all six platforms, release pins, and known limitations. `commerce-agent-workflows` and `commerce-readiness` 2.0 are on the default branch and not yet in a tagged release.
+
+Install complete plugins. `npx skills add` and other skills-only installers leave out the scripts, references, and templates that many skills use. Install the plugins you need rather than all 19: some hosts shorten or drop skill descriptions when there are too many, which makes the right skill harder to find.
 
 ### From a Marketplace (Recommended)
 
@@ -78,7 +82,7 @@ If these plugins are published to a marketplace, install them with the Claude Co
    /plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins
    ```
 
-   For an exact release, append `#v1.1.1` to the repository source.
+   For an exact release, append `#v1.1.1` to the repository source. That tag does not contain `commerce-agent-workflows`.
 
 2. **Browse available plugins**:
 
@@ -88,6 +92,7 @@ If these plugins are published to a marketplace, install them with the Claude Co
 
    ```shell
    /plugin install ucp-agentic-commerce@agentic-commerce
+   /plugin install commerce-agent-workflows@agentic-commerce
    ```
 
    Or use the interactive UI: select a plugin in the **Discover** tab, press Enter, and choose an installation scope:
@@ -100,6 +105,8 @@ If these plugins are published to a marketplace, install them with the Claude Co
    After installing, the plugin's agent and skills are immediately available. Claude auto-delegates to the expert subagent when your task matches the domain. You can also invoke skills directly:
 
    ```shell
+   /commerce-readiness:readiness-audit
+   /commerce-agent-workflows:commerce-agent-design
    /ucp-agentic-commerce:ucp-setup
    /acp-agentic-commerce:acp-checkout-rest
    /ap2-agentic-payments:ap2-checkout-mandate
@@ -119,7 +126,7 @@ claude --plugin-dir "/path/to/agentic-commerce-claude-plugins/ucp-agentic-commer
 **Persistent** (register this checkout as a local marketplace):
 
 ```shell
-claude plugin marketplace add .
+claude plugin marketplace add ./
 claude plugin install x402-agentic-payments@agentic-commerce
 claude plugin install trusted-agent-protocol@agentic-commerce
 ```
@@ -156,6 +163,7 @@ All plugins in this collection share the same design philosophy:
 
 - **Conceptual knowledge is baked in** — protocol architecture, roles, state machines, flows, and design patterns that are stable across spec versions are embedded directly in the agent and skill definitions.
 - **Implementation details are fetched live** — every agent and skill instructs Claude Code to web-search and fetch the official documentation before writing code, ensuring you always get the latest schemas, SDK methods, and API shapes.
+- **Scripts decide what can be computed** — totals, approvals against exact changes, schema checks and version drift are checked by executables, and judgment stays with the skill.
 - **Spec version is always cited** — generated code includes comments or headers referencing the specification version it was written against.
 - **Domain-specific safety hooks** — lifecycle hooks provide async secret detection (hardcoded API keys, payment tokens, PCI data) and, for Magento, synchronous protection against destructive CLI commands.
 
@@ -175,6 +183,9 @@ plugin-name/
 │       └── *.py          # Python hook scripts (secret detection, CLI protection)
 ├── skills/
 │   └── */SKILL.md        # Domain-specific skills (auto-invoked + manual)
+├── references/           # Supporting material that skills load when needed (optional)
+├── templates/            # Example records (optional)
+├── audit/ evals/ scripts/ # Rubrics, evaluation data and executables (optional)
 ├── .mcp.json             # MCP server configuration (where applicable)
 ├── .lsp.json             # Language server configuration (Magento only)
 └── README.md             # Plugin documentation
@@ -215,6 +226,7 @@ These plugins cover the major open protocols enabling AI agents to shop, pay, an
 | **AP2** | Google | Secure, verifiable agentic payment mandates | Extends A2A |
 | **A2A** | Google, Linux Foundation | Inter-agent communication and delegation | Framework-agnostic |
 | **MPP** | Stripe, Tempo Labs | HTTP 402 machine-to-machine payments | mppx SDK, Cloudflare Workers |
+| **PAP (Poppy)** | Personal Agent Protocol project | How a user's personal agent discovers, accesses and works with a company | Personal agents |
 | **WebMCP** | Google, Microsoft, W3C | Browser-native agent tool API for web pages | Chrome 146+ Canary |
 
 The **Magento 2**, **BigCommerce**, **Shopify**, **WooCommerce**, and **Salesforce Commerce** plugins are not protocols — they are commerce engine plugins that provide expert knowledge for building and customizing storefronts. These stores can implement UCP or ACP endpoints to participate in agentic commerce.
@@ -260,6 +272,7 @@ The conversion script (`scripts/convert.py`) reads the canonical Claude Code sou
 | UCP Specification | https://ucp.dev |
 | ACP Specification | https://www.agenticcommerce.dev/ |
 | AP2 Specification | https://ap2-protocol.org |
+| Personal Agent Protocol | https://personalagentprotocol.org/docs/spec |
 | MPP Specification (IETF) | https://paymentauth.org/ |
 | Stripe Machine Payments | https://docs.stripe.com/payments/machine |
 | A2A Specification | https://a2a-protocol.org |
@@ -294,7 +307,7 @@ The conversion script (`scripts/convert.py`) reads the canonical Claude Code sou
 
 ### Hooks not running
 
-- Hooks require Python in PATH — verify with `python --version`
+- Hooks require Python in PATH — verify with `python3 --version` or `python --version`
 - Check `hooks/hooks.json` for valid JSON syntax
 - Async hooks deliver output on the next conversation turn, not immediately
 - Run `/plugin` and check the **Errors** tab

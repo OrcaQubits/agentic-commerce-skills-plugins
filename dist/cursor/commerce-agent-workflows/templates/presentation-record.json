@@ -1,0 +1,79 @@
+{
+  "schema": "commerce-agent-workflows/presentation-record",
+  "schema_version": "1.0",
+  "notice": "Fictional example. Replace every value.",
+  "decision": "Buy the jacket or not",
+  "represents": "Northfold Outfitters",
+  "surface": "Product card in chat",
+  "record": {
+    "id": "NF-JKT-BLK-M",
+    "revision": "o-11",
+    "read_at": "2026-12-10T10:02:00Z",
+    "values": [
+      {
+        "field": "item",
+        "value": "Ridgeline Rain Jacket, black, size M",
+        "critical": true
+      },
+      {
+        "field": "price",
+        "value": {
+          "amount": "90.00",
+          "currency": "USD"
+        },
+        "critical": true
+      },
+      {
+        "field": "conditions",
+        "value": "Returns within 30 days, unworn",
+        "critical": true
+      },
+      {
+        "field": "waterproof rating",
+        "value": "10000 mm",
+        "critical": false
+      },
+      {
+        "field": "recycled content",
+        "value": null,
+        "critical": false
+      }
+    ]
+  },
+  "displayed": [
+    {
+      "field": "item",
+      "value": "Ridgeline Rain Jacket, black, size M",
+      "text": null,
+      "rendered_by": "host"
+    },
+    {
+      "field": "price",
+      "value": {
+        "amount": "90.00",
+        "currency": "USD"
+      },
+      "text": "before shipping and tax",
+      "rendered_by": "host"
+    },
+    {
+      "field": "conditions",
+      "value": "Returns within 30 days, unworn",
+      "text": null,
+      "rendered_by": "host"
+    },
+    {
+      "field": "waterproof rating",
+      "value": "10000 mm",
+      "text": "stated by the manufacturer",
+      "rendered_by": "host"
+    },
+    {
+      "field": "recycled content",
+      "value": null,
+      "text": "Not stated by the store",
+      "rendered_by": "host"
+    }
+  ],
+  "approval": null
+}

@@ -115,7 +115,7 @@ if (mp) {
 // 3. Hook commands: the python3-with-fallback chain must not regress
 // ---------------------------------------------------------------------------
 const FALLBACK = /^python3 .+\|\| python .+$/;
-const hookFiles = [join(ROOT, "hooks.json")].filter(existsSync);
+const hookFiles = [];
 for (const d of pluginDirs) {
   const f = join(ROOT, d, "hooks", "hooks.json");
   if (existsSync(f)) hookFiles.push(f);
@@ -139,6 +139,19 @@ for (const f of hookFiles) {
       : err(`${label}: python hook must use the 'python3 ... || python ...' fallback ` +
             `(bare python breaks macOS 12.3+, bare python3 breaks stock Windows): ${c.slice(0, 80)}`);
   }
+}
+
+// The repository root is also a Gemini extension. Its hook files are copies of the
+// generated UCP bundle, whose command form scripts/validate.py checks.
+existsSync(join(ROOT, "hooks.json"))
+  ? err("hooks.json at the repository root is never loaded by Gemini CLI — use hooks/hooks.json")
+  : ok();
+for (const f of ["hooks/hooks.json", "scripts/check_secrets.py"]) {
+  const [copy, generated] = [join(ROOT, f), join(ROOT, "dist/gemini/ucp-agentic-commerce", f)].map(
+    (p) => existsSync(p) ? readFileSync(p, "utf8").replace(/\r\n/g, "\n") : null);
+  copy !== null && copy === generated
+    ? ok()
+    : err(`${f} differs from dist/gemini/ucp-agentic-commerce/${f} — copy it again (PUBLISH-GEMINI.md)`);
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,44 @@
+{
+  "schema": "commerce-agent-workflows/change-record",
+  "schema_version": "1.0",
+  "notice": "Fictional example. Replace every value.",
+  "change_id": "C-1",
+  "reason": "The destination shows an old price.",
+  "target": {
+    "system": "shopping-us",
+    "market": "US",
+    "item": "NF-BTL-1L"
+  },
+  "read": {
+    "revision": "d-7",
+    "at": "2026-12-10T10:05:00Z"
+  },
+  "diff": [
+    {
+      "field": "price",
+      "from": "15.00 USD",
+      "to": "18.00 USD",
+      "source": "offer o-21"
+    }
+  ],
+  "approval": {
+    "state": "approved",
+    "approver": "Catalog manager",
+    "approved_change_id": "C-1",
+    "approved_revision": "d-7",
+    "expires": "2026-12-10T18:00:00Z"
+  },
+  "stages": [
+    {
+      "stage": "submitted",
+      "at": "2026-12-10T10:20:00Z",
+      "evidence": "submission receipt 881",
+      "request_key": "C-1-apply"
+    },
+    {
+      "stage": "observed-different",
+      "at": "2026-12-10T10:25:00Z",
+      "evidence": "Listing still shows 15.00 USD; check again at 12:00Z"
+    }
+  ]
+}

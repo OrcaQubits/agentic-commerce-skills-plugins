@@ -1,8 +1,8 @@
 {
   "name": "commerce-readiness",
   "displayName": "Commerce Readiness",
-  "version": "1.0.0",
-  "description": "Agentic commerce readiness audit — executable probes that score a live site on agent access, protocol discovery (UCP/ACP/A2A), catalog structured data, checkout transactability, payment surfaces, and trust, then map every gap to the marketplace skill that closes it.",
+  "version": "2.0.0",
+  "description": "Scoped, evidence-based commerce readiness assessment. Executable read-only probes observe fetch access, declared protocols (UCP, A2A, PAP), catalog markup, MCP tools, payment signals and trust metadata, and report pass, fail, unknown, blocked or not-applicable with the basis, limits and next action for each check.",
   "publisher": "orcaqubits-ai",
   "author": {
     "name": "Rohit Bajaj, Julekha Khatun",
@@ -15,15 +15,16 @@
   "keywords": [
     "agentic-commerce",
     "readiness",
-    "audit",
+    "assessment",
+    "evidence",
     "gap-analysis",
     "ucp",
     "acp",
-    "ap2",
     "a2a",
     "mcp",
-    "nlweb",
+    "personal-agent-protocol",
     "structured-data",
+    "syndication",
     "checkout",
     "payments",
     "ecommerce"
@@ -35,17 +36,17 @@
   "skills": [
     {
       "name": "readiness-audit",
-      "description": "Run the full agentic commerce readiness audit against a live site — six probe modules (Reachable, Discoverable, Comprehensible, Transactable, Payable, Trustworthy), weighted scoring, and a report that maps every gap to the marketplace skill that closes it. Use when a user asks \"is my store agent-ready\", \"audit my site for agentic commerce\", or \"what do I need for ACP/UCP/agents to buy from us\".",
+      "description": "Assess a site or commerce integration against a scoped readiness profile and report what passed, failed, is unknown or is blocked, with evidence and next actions. Use whenever someone asks whether a store or site is ready for AI agents, wants the full picture or a gap analysis, disputes a readiness result, or needs catalog, syndication, checkout, payment or Personal Agent Protocol responsibilities checked.",
       "path": ".agent/skills/readiness-audit/SKILL.md"
     },
     {
       "name": "readiness-fix-plan",
-      "description": "Turn an existing readiness audit (report/score.json) into a sequenced, stack-aware fix plan — each gap mapped to the marketplace skill that closes it, ordered by dependency and priority, with effort estimates. Use after readiness-audit when the user says \"make me a plan\", \"what do we fix first\", or wants issues for their tracker.",
+      "description": "Turn a readiness report into a sequenced plan with owners, separating deployment fixes, missing prerequisites, test-tool fixes and verification work. Use after a readiness audit when someone asks what to fix first, wants tracker issues, or has an older score.json to act on.",
       "path": ".agent/skills/readiness-fix-plan/SKILL.md"
     },
     {
       "name": "readiness-quick-check",
-      "description": "Sixty-second agentic commerce triage — probe just agent access (r1) and protocol discovery (r2) to answer \"can agents reach us, and can they tell we do commerce?\". Use for a first look, a sales call, or checking a competitor before committing to the full readiness-audit.",
+      "description": "Two-question check of a public site - are requests with agent user-agent strings served from here, and which commerce protocols does it declare. Use only when someone asks for a quick or first look, or only about those two things. For \"is it ready\", a full picture or a gap analysis, use readiness-audit instead.",
       "path": ".agent/skills/readiness-quick-check/SKILL.md"
     }
   ]

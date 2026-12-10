@@ -1,7 +1,7 @@
 {
   "name": "commerce-readiness",
-  "version": "1.0.0",
-  "description": "Agentic commerce readiness audit — executable probes that score a live site on agent access, protocol discovery (UCP/ACP/A2A), catalog structured data, checkout transactability, payment surfaces, and trust, then map every gap to the marketplace skill that closes it.",
+  "version": "2.0.0",
+  "description": "Scoped, evidence-based commerce readiness assessment. Executable read-only probes observe fetch access, declared protocols (UCP, A2A, PAP), catalog markup, MCP tools, payment signals and trust metadata, and report pass, fail, unknown, blocked or not-applicable with the basis, limits and next action for each check.",
   "contextFileName": "GEMINI.md",
   "author": {
     "name": "Rohit Bajaj, Julekha Khatun",

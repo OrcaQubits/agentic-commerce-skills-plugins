@@ -1,0 +1,78 @@
+{
+  "schema": "commerce-agent-workflows/pap-validation",
+  "schema_version": "1.0",
+  "notice": "Fictional example. Replace every value.",
+  "side": "company",
+  "target": "https://staging.northfold.example",
+  "environment": "staging",
+  "documentation": [
+    {
+      "topic": "pap",
+      "url": "https://personalagentprotocol.org/docs/spec",
+      "version": "<version shown on the page>",
+      "read_at": "2026-12-10"
+    }
+  ],
+  "kit": null,
+  "cases": [
+    {
+      "case": "signed-out-task",
+      "evidence": "not-run",
+      "result": "unknown",
+      "record": null,
+      "reason": null
+    },
+    {
+      "case": "reduced-grant",
+      "evidence": "not-run",
+      "result": "unknown",
+      "record": null,
+      "reason": null
+    },
+    {
+      "case": "disconnected-access",
+      "evidence": "not-run",
+      "result": "unknown",
+      "record": null,
+      "reason": null
+    },
+    {
+      "case": "unsupported-task",
+      "evidence": "not-run",
+      "result": "unknown",
+      "record": null,
+      "reason": null
+    },
+    {
+      "case": "revised-terms",
+      "evidence": "not-run",
+      "result": "unknown",
+      "record": null,
+      "reason": null
+    },
+    {
+      "case": "declined-or-withdrawn",
+      "evidence": "not-run",
+      "result": "unknown",
+      "record": null,
+      "reason": null
+    },
+    {
+      "case": "uncertain-submission",
+      "evidence": "not-run",
+      "result": "unknown",
+      "record": null,
+      "reason": null
+    },
+    {
+      "case": "ucp-purchase-approval",
+      "evidence": "not-run",
+      "result": "unknown",
+      "record": null,
+      "reason": null
+    }
+  ],
+  "limits": [
+    "No live integration was tested"
+  ]
+}

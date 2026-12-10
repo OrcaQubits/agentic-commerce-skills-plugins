@@ -20,9 +20,16 @@ def main():
     if not isinstance(inputs, dict):
         return
     name = data.get("tool_name")
-    content = inputs.get("content", "") if name == "write_file" else inputs.get("new_string", "") if name == "edit_file" else ""
+    content = inputs.get("content", "") if name == "write_file" else inputs.get("new_string", "") if name == "replace" else ""
     if isinstance(content, str) and any(re.search(p, content, re.I) for p in PATTERNS):
         json.dump({"systemMessage": "Possible embedded signing/payment secret detected. Replace it with a secret-manager reference; never include secret values in reports."}, sys.stdout)
 
 if __name__ == "__main__":
-    main()
+    import contextlib
+    import io
+    event = sys.stdin.buffer.read().decode("utf-8", "replace")
+    if event.strip():
+        sys.stdin, answer = io.StringIO(event), io.StringIO()
+        with contextlib.redirect_stdout(answer):
+            main()
+        print(answer.getvalue() or "{}")

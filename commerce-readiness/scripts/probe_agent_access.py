@@ -1,91 +1,117 @@
 #!/usr/bin/env python3
 """
-R1 — Agent access pre-flight.
+R1 - Fetch access.
 
-Can an AI agent's fetcher even reach this site? If the WAF challenges or
-blocks agent user-agents, every downstream readiness check is moot — the
-agent bounces before reading a byte. This probe compares a browser-UA
-baseline against the fetcher UAs real agent products send.
+Compares what this test environment receives with a browser user-agent string
+and with the strings agent fetchers use. It is not authenticated traffic from
+those providers: a site can admit a verified agent and refuse this probe, or
+the reverse. Thin bodies and challenge wording are recorded as heuristics.
 
-Blocking *training* crawlers (GPTBot/CCBot) in robots.txt is a legitimate
-policy choice and is NOT penalized. Blocking *fetchers* (ChatGPT-User,
-Claude-User) at the WAF level is what closes the door on agentic commerce.
-
-Usage:
-    python probe_agent_access.py https://shop.example.com
-    python probe_agent_access.py shop.example.com --json
+Blocking *training* crawlers (GPTBot, CCBot) in robots.txt is a separate policy
+choice and is not assessed here.
 """
-import os
-import sys
+import re
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-from lib.probe import (fetch, check, evidence, looks_challenged, run_cli,
-                       AGENT_UAS, BROWSER_UA)
+from lib.probe import AGENT_UAS, BROWSER_UA, DEFAULT_TIMEOUT, looks_challenged
+from lib.report import http_evidence
+
+CHECKS = ("r1.baseline-fetch", "r1.named-ua-fetch", "r1.robots-rules")
 
 
-def probe(origin, host, deep=False):
-    checks = []
+def root_disallowed(text, token):
+    """RFC 9309: merge every group for the agent, or for *; the longest match wins."""
+    groups, agents, in_rules = {}, [], False
+    for line in text.lstrip("\ufeff").splitlines():
+        field, _, value = line.split("#")[0].partition(":")
+        field, value = field.strip().lower(), value.strip()
+        if field == "user-agent":
+            agents = [] if in_rules else agents
+            agents.append(value.split("/")[0].strip().lower())
+            in_rules = False
+            groups.setdefault(agents[-1], [])
+        elif field in ("allow", "disallow"):
+            in_rules = True
+            for agent in agents:
+                groups[agent].append((field, value))
+    best = (0, "allow")
+    for field, pattern in groups.get(token.lower(), groups.get("*", [])):
+        anchored = pattern.endswith("$")
+        expression = "".join(".*" if c == "*" else re.escape(c) for c in (pattern[:-1] if anchored else pattern)) + ("$" if anchored else "")
+        if pattern and re.match(expression, "/"):
+            best = max(best, (len(pattern), field), key=lambda r: (r[0], r[1] == "allow"))
+    return best[1] == "disallow"
 
-    base = fetch(origin + "/", ua=BROWSER_UA)
-    base_ok = base["status"] == 200 and not looks_challenged(base)
-    base_size = len(base["body"])
-    checks.append(check(
-        "browser baseline reachable", base_ok, 1,
-        evidence(base),
-    ))
 
-    # Each agent fetcher UA must get substantially the same page.
-    open_uas, blocked_uas = [], []
+def _named_agents(ctx, rec, base, base_ok):
+    if not base_ok:
+        rec.add("r1.named-ua-fetch", "unknown", "no-baseline",
+                "Without a served browser baseline there is nothing to compare the named user-agents with.")
+        return
+    served, refused, unclear, evidence = [], [], [], []
     for ua in AGENT_UAS:
-        r = fetch(origin + "/", ua=ua)
-        challenged = looks_challenged(r)
-        # "wildly below baseline" = interstitial masquerading as 200
-        thin = base_size > 5000 and len(r["body"]) < base_size * 0.2
-        ok = r["status"] == 200 and not challenged and not thin
-        (open_uas if ok else blocked_uas).append(
-            "{} → {}{}".format(ua.split("/")[0], r["status"],
-                               " CHALLENGE" if challenged else (" THIN" if thin else "")))
-    checks.append(check(
-        "agent fetcher UAs served like a browser",
-        not blocked_uas, 3,
-        "; ".join(open_uas + blocked_uas),
-        fix_skill="webmcp-browser-agents:webmcp-setup",
-    ))
-
-    robots = fetch(origin + "/robots.txt")
-    has_robots = robots["status"] == 200 and len(robots["body"]) > 0
-    checks.append(check(
-        "robots.txt present", has_robots, 1, evidence(robots),
-    ))
-
-    # Fetcher UAs must not be Disallow'd site-wide in robots.txt.
-    fetcher_blocked = []
-    if has_robots:
-        # normalize CRLF and guarantee a trailing newline so a
-        # "Disallow: /" on the file's last line still matches
-        body = robots["body"].lower().replace("\r", "") + "\n"
-        for ua in ("chatgpt-user", "claude-user", "perplexitybot", "oai-searchbot"):
-            idx = body.find("user-agent: " + ua)
-            if idx != -1 and "disallow: /\n" in body[idx:idx + 400]:
-                fetcher_blocked.append(ua)
-    # No robots.txt means nothing is disallowed — agents are allowed by
-    # default, so absence passes this check (presence is scored above).
-    checks.append(check(
-        "robots.txt does not disallow agent fetchers",
-        not fetcher_blocked, 2,
-        ("blocked: " + ", ".join(fetcher_blocked)) if fetcher_blocked
-        else ("no site-wide Disallow for fetcher UAs" if has_robots
-              else "no robots.txt — nothing disallowed"),
-    ))
-
-    return {
-        "probe": "agent-access", "id": "r1", "module": "Reachable",
-        "origin": origin, "impact": 5, "complexity": 2,
-        "na_condition": None,
-        "blocker": bool(blocked_uas),
-        "checks": checks,
-    }
+        name = ua.split("/")[0]
+        r = ctx.fetch(ctx.origin + "/", ua=ua)
+        thin = len(base["body"]) > 5000 and len(r["body"]) < len(base["body"]) * 0.2
+        if r["status"] in (401, 403):
+            refused.append(name)
+        elif r["status"] == 200 and not thin and not looks_challenged(r):
+            served.append(name)
+        else:
+            unclear.append(name)
+        signal = "; heuristic signal: " + ("challenge wording or status" if looks_challenged(r) else "much smaller body") \
+            if name in unclear and r["status"] else ""
+        evidence.append(http_evidence(r, "{}: {}{}".format(
+            ua, "HTTP {}".format(r["status"]) if r["status"] else "no response: " + r["error"], signal),
+            conditions={"user_agent": ua, "baseline_status": base["status"]}))
+    if refused:
+        rec.add("r1.named-ua-fetch", "fail", "named-agents-refused",
+                "Requests from this environment were refused for {} while the browser string was served.".format(
+                    ", ".join(refused)), evidence, blocks_dependents=len(refused) == len(AGENT_UAS))
+    elif unclear:
+        rec.add("r1.named-ua-fetch", "unknown", "heuristic-signal",
+                "Responses for {} differ from the baseline in ways that do not establish a protection decision.".format(
+                    ", ".join(unclear)), evidence)
+    else:
+        rec.add("r1.named-ua-fetch", "pass", "served-like-baseline",
+                "Every named user-agent string was served like the browser baseline from this environment.", evidence)
 
 
-if __name__ == "__main__":
-    run_cli(probe, __doc__.strip().splitlines()[0])
+def _robots(ctx, rec):
+    r = ctx.get(ctx.origin + "/robots.txt")
+    evidence = [http_evidence(r)]
+    if r["status"] == 0 or r["status"] >= 500 or r["status"] == 429:
+        rec.add("r1.robots-rules", "unknown", "robots-unavailable",
+                "robots.txt could not be read, so the stated crawler policy is unknown.", evidence)
+        return
+    disallowed = []
+    if r["status"] == 200 and "html" not in r["headers"].get("content-type", ""):
+        disallowed = [name for name in (ua.split("/")[0] for ua in AGENT_UAS) if root_disallowed(r["body"], name)]
+    if disallowed:
+        rec.add("r1.robots-rules", "fail", "root-disallowed",
+                "robots.txt disallows / for {}. This may be intended policy.".format(", ".join(disallowed)), evidence)
+    else:
+        rec.add("r1.robots-rules", "pass", "not-disallowed",
+                "No robots.txt rule disallows / for the named user-agents." if r["status"] == 200 else
+                "No robots.txt rules were served (HTTP {}), so nothing is disallowed.".format(r["status"]), evidence)
+
+
+def probe(ctx, rec):
+    if rec.wants("r1.baseline-fetch", "r1.named-ua-fetch"):
+        base = ctx.get(ctx.origin + "/")
+        base_ok = base["status"] == 200 and not looks_challenged(base)
+        conditions = {"user_agent": BROWSER_UA, "deadline_seconds": DEFAULT_TIMEOUT}
+        evidence = [http_evidence(base, conditions=conditions)]
+        if base_ok:
+            rec.add("r1.baseline-fetch", "pass", "served", "The browser user-agent string was served.", evidence)
+        elif base["status"] == 200:
+            rec.add("r1.baseline-fetch", "unknown", "heuristic-signal",
+                    "HTTP 200 was returned, but wording resembles a challenge page.", evidence)
+        else:
+            rec.add("r1.baseline-fetch", "fail", "not-served",
+                    "No HTTP 200 content within {} seconds: {}. Catalog, authorization and payment behavior remain "
+                    "unobserved.".format(DEFAULT_TIMEOUT, "HTTP {}".format(base["status"]) if base["status"] else base["error"]),
+                    evidence)
+        if rec.wants("r1.named-ua-fetch"):
+            _named_agents(ctx, rec, base, base_ok)
+    if rec.wants("r1.robots-rules"):
+        _robots(ctx, rec)

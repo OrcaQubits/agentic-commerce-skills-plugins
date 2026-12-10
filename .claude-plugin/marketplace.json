@@ -5,8 +5,8 @@
     "url": "https://orcaqubits-ai.com"
   },
   "metadata": {
-    "description": "Agentic Commerce Claude Code Plugins — Commerce Readiness audit plus UCP, ACP, A2A, AP2, MPP, WebMCP, NLWeb, Magento 2, BigCommerce, Shopify, WooCommerce, Salesforce Commerce, Medusa, Saleor, and Spree, x402, and Trusted Agent Protocol",
-    "version": "1.1.1"
+    "description": "Agentic Commerce Claude Code Plugins — commerce readiness assessment and commerce agent workflows, plus UCP, ACP, A2A, AP2, MPP, WebMCP, NLWeb, x402, Trusted Agent Protocol, Personal Agent Protocol, Magento 2, BigCommerce, Shopify, WooCommerce, Salesforce Commerce, Medusa, Saleor, and Spree",
+    "version": "1.2.0"
   },
   "plugins": [
     {
@@ -151,8 +151,8 @@
     },
     {
       "name": "commerce-readiness",
-      "description": "Agentic Commerce Readiness Audit — executable stdlib-Python probes that score a live site on agent access, protocol discovery (UCP/ACP/A2A), catalog structured data (Product/ProductGroup JSON-LD), checkout transactability (ACP/UCP REST, MCP tools/list, NLWeb /ask), payment surfaces (handlers, delegate_payment, AP2, HTTP 402), and trust (OAuth, signing keys, TLS), mapping every gap to the marketplace skill that closes it",
-      "version": "1.0.0",
+      "description": "Scoped commerce readiness assessment — read-only probes and supplied evidence for fetch access, declared protocols (UCP, A2A, PAP), catalog markup, syndication, checkout, payment signals and trust metadata, reported as pass, fail, unknown, blocked or not-applicable with basis, limits, owner and next action",
+      "version": "2.0.0",
       "source": "./commerce-readiness",
       "author": {
         "name": "Rohit Bajaj, Julekha Khatun",
@@ -188,6 +188,16 @@
         "url": "https://orcaqubits-ai.com"
       },
       "source": "./trusted-agent-protocol"
+    },
+    {
+      "name": "commerce-agent-workflows",
+      "description": "Commerce agent workflows — design, catalog grounding, buyer journeys, change approval, trusted presentation and recorded behavior evaluations for buyer agents and merchant assistants, plus Personal Agent Protocol (PAP, Poppy) engagement for companies and personal agents",
+      "version": "0.1.0",
+      "author": {
+        "name": "Rohit Bajaj, Julekha Khatun",
+        "url": "https://orcaqubits-ai.com"
+      },
+      "source": "./commerce-agent-workflows"
     }
   ]
 }

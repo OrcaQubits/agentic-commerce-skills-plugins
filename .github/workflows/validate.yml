@@ -14,8 +14,10 @@ name: Validate manifests and generated output
 #   validate-cursor.mjs     dist/cursor against Cursor's OFFICIAL schemas,
 #                           fetched live — so upstream schema drift fails CI
 #                           here instead of at their marketplace gate
-#   test_scoring.py         commerce-readiness offline unit tests (scoring,
-#                           surface guards, parsers — no network)
+#   test_scoring.py         commerce-readiness offline tests (classification,
+#                           request policy, scope, reports — no network)
+#   test_conformance.py     commerce-agent-workflows contracts, evaluator and
+#                           PAP kit import (no model, no network)
 
 on:
   push:
@@ -62,6 +64,11 @@ jobs:
       - name: Readiness plugin unit tests
         run: python commerce-readiness/scripts/test_scoring.py
 
+      - name: Commerce workflow contracts and scripted behavior cases
+        run: |
+          python commerce-agent-workflows/scripts/test_conformance.py
+          python commerce-agent-workflows/scripts/evaluate_outcomes.py scripted
+
       - name: Payment challenge and inventory regressions
         run: |
           python scripts/validate_inventory.py
@@ -84,9 +91,9 @@ jobs:
       - name: Dist is in sync with source
         run: |
           python scripts/convert.py > /dev/null
-          if ! git diff --quiet -- dist; then
+          if [ -n "$(git status --porcelain -- dist)" ]; then
             echo "::error::dist/ is stale — run scripts/convert.py and commit the result"
-            git diff --stat -- dist | tail -20
+            git status --short -- dist | tail -20
             exit 1
           fi
           echo "dist/ matches a fresh conversion"
@@ -111,7 +118,7 @@ jobs:
           ref: v1.1.0
           path: release-baseline
       - name: Verify v1.1.0 source-bundle installation workaround
-        run: python scripts/test_openclaw_install.py --cli "$RUNNER_TEMP/openclaw-cli/node_modules/openclaw/openclaw.mjs" --bundle-root "$GITHUB_WORKSPACE/release-baseline"
+        run: python scripts/test_openclaw_install.py --cli "$RUNNER_TEMP/openclaw-cli/node_modules/openclaw/openclaw.mjs" --bundle-root "$GITHUB_WORKSPACE/release-baseline" --plugins x402-agentic-payments,trusted-agent-protocol
 
   windows-resources:
     runs-on: windows-latest
@@ -124,7 +131,9 @@ jobs:
       - name: Windows resource paths, crypto, replay, and advisory hooks
         run: |
           python -m pip install -r trusted-agent-protocol/scripts/requirements-verifier.txt
+          python commerce-readiness/scripts/test_scoring.py
           python commerce-readiness/scripts/test_payments.py
+          python commerce-agent-workflows/scripts/test_conformance.py
           python scripts/test_distribution_install.py
           python scripts/test_plugin_bundles.py
       - name: Git Bash hook interpreter fallback

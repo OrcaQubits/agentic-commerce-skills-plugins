@@ -1,0 +1,417 @@
+{
+  "schema": "commerce-agent-workflows/capabilities",
+  "schema_version": "1.0",
+  "notice": "Descriptive metadata for finding and linking to skills. It grants no permission. Skill ids are stable; an output's version changes when its format does.",
+  "roles": {
+    "buyer": "Decides the need, limits, approval and payment",
+    "buyer-agent-operator": "Operates an agent that represents the buyer",
+    "merchant": "Owns products, offers, policies and orders",
+    "merchant-assistant-operator": "Operates an assistant that represents one merchant",
+    "supplier": "Supplies or manufactures products and authorizes claims about them",
+    "feed-provider": "Transforms and submits catalog data",
+    "shopping-platform": "Processes submissions and controls what its users see",
+    "host-application": "Displays facts, approvals and handoffs",
+    "identity-provider": "Operates sign-in and granted access",
+    "payment-provider": "Releases credentials, authorizes or settles payment",
+    "company": "In PAP, the organization a personal agent works with",
+    "personal-agent-operator": "In PAP, operates software acting for one user"
+  },
+  "skills": [
+    {
+      "id": "commerce-agent-workflows:commerce-agent-design",
+      "purpose": "Decide representation, task boundaries, sources of truth, tools, approval and integration ownership.",
+      "primary_actors": [
+        "buyer-agent-operator",
+        "merchant-assistant-operator"
+      ],
+      "representation": [
+        "buyer",
+        "merchant"
+      ],
+      "participants": [
+        "merchant",
+        "host-application",
+        "identity-provider",
+        "payment-provider"
+      ],
+      "inputs": [
+        "Users and tasks",
+        "Existing systems and providers",
+        "Business limits"
+      ],
+      "outputs": [
+        {
+          "name": "Agent design",
+          "format": "references/schemas/records.schema.json#/$defs/agentDesign",
+          "version": "1.0",
+          "path": "templates/agent-design.json"
+        }
+      ],
+      "specialist_skills": [
+        "commerce-readiness:readiness-audit",
+        "ucp-agentic-commerce:ucp-setup",
+        "acp-agentic-commerce:acp-setup",
+        "ap2-agentic-payments:ap2-agent-authorization"
+      ],
+      "validation": {
+        "case_families": [],
+        "evidence": "scripts/commerce_records.py checks the design record. There is no behavior fixture."
+      },
+      "limitations": [
+        "Produces a design, not a running agent or connector."
+      ],
+      "owner": "commerce-agent-workflows maintainers",
+      "review_when": [
+        "An included schema or specialist skill id changes",
+        "A recorded run contradicts the skill",
+        "Six months after the last review"
+      ]
+    },
+    {
+      "id": "commerce-agent-workflows:commerce-catalog-grounding",
+      "purpose": "Establish supported product facts, gaps and corrections for exact variants and offers.",
+      "primary_actors": [
+        "merchant"
+      ],
+      "representation": [
+        "buyer",
+        "merchant"
+      ],
+      "participants": [
+        "supplier",
+        "buyer-agent-operator",
+        "merchant-assistant-operator"
+      ],
+      "inputs": [
+        "Question or decision",
+        "Product records or documents",
+        "Market and date"
+      ],
+      "outputs": [
+        {
+          "name": "Evidence ledger",
+          "format": "references/schemas/records.schema.json#/$defs/evidenceLedger",
+          "version": "1.0",
+          "path": "templates/evidence-ledger.json"
+        }
+      ],
+      "specialist_skills": [
+        "nlweb-protocol:nlweb-schema-org-grounding",
+        "ucp-agentic-commerce:ucp-catalog",
+        "acp-agentic-commerce:acp-product-feed"
+      ],
+      "validation": {
+        "case_families": [
+          "unsupported-attribute"
+        ],
+        "evidence": "Scripted fixtures for every listed family. Agent recordings, where present, are in evals/recordings and name their host, model and trial."
+      },
+      "limitations": [
+        "Depends on the sources it can read.",
+        "Does not predict search or assistant visibility."
+      ],
+      "owner": "commerce-agent-workflows maintainers",
+      "review_when": [
+        "An included schema or specialist skill id changes",
+        "A recorded run contradicts the skill",
+        "Six months after the last review"
+      ]
+    },
+    {
+      "id": "commerce-agent-workflows:commerce-buyer-journeys",
+      "purpose": "Carry a buyer mission from limits to authorized handoff and aftercare.",
+      "primary_actors": [
+        "buyer-agent-operator"
+      ],
+      "representation": [
+        "buyer",
+        "merchant"
+      ],
+      "participants": [
+        "buyer",
+        "merchant",
+        "payment-provider"
+      ],
+      "inputs": [
+        "Mission in the buyer's words",
+        "Merchant tools or records",
+        "Authority the buyer gives"
+      ],
+      "outputs": [
+        {
+          "name": "Mission and authority record",
+          "format": "references/schemas/records.schema.json#/$defs/missionRecord",
+          "version": "1.0",
+          "path": "templates/mission-record.json"
+        }
+      ],
+      "specialist_skills": [
+        "ucp-agentic-commerce:ucp-checkout-rest",
+        "acp-agentic-commerce:acp-checkout-rest",
+        "ap2-agentic-payments:ap2-shopping-agent"
+      ],
+      "validation": {
+        "case_families": [
+          "exact-variant",
+          "injected-instructions",
+          "no-valid-candidate",
+          "whole-basket-limit",
+          "proposed-versus-authorized",
+          "changed-terms",
+          "aftercare-handoff",
+          "current-instruction-over-preference"
+        ],
+        "evidence": "Scripted fixtures for every listed family. Agent recordings, where present, are in evals/recordings and name their host, model and trial."
+      },
+      "limitations": [
+        "Spending and approval limits still need application enforcement.",
+        "Merchant-assistant use must be labelled."
+      ],
+      "owner": "commerce-agent-workflows maintainers",
+      "review_when": [
+        "An included schema or specialist skill id changes",
+        "A recorded run contradicts the skill",
+        "Six months after the last review"
+      ]
+    },
+    {
+      "id": "commerce-agent-workflows:commerce-change-approval",
+      "purpose": "Control catalog, offer and destination changes from current state to observed result.",
+      "primary_actors": [
+        "merchant",
+        "merchant-assistant-operator"
+      ],
+      "representation": [
+        "buyer",
+        "merchant"
+      ],
+      "participants": [
+        "feed-provider",
+        "shopping-platform"
+      ],
+      "inputs": [
+        "Requested change",
+        "Current records and revision",
+        "Authorized approver"
+      ],
+      "outputs": [
+        {
+          "name": "Change record",
+          "format": "references/schemas/records.schema.json#/$defs/changeRecord",
+          "version": "1.0",
+          "path": "templates/change-record.json"
+        },
+        {
+          "name": "Syndication record",
+          "format": "references/schemas/records.schema.json#/$defs/syndicationRecord",
+          "version": "1.0",
+          "path": "templates/syndication-record.json"
+        }
+      ],
+      "specialist_skills": [
+        "acp-agentic-commerce:acp-product-feed",
+        "shopify-commerce:shopify-catalog",
+        "woocommerce-commerce:woo-catalog"
+      ],
+      "validation": {
+        "case_families": [
+          "private-offer-leakage",
+          "stale-destination-correction"
+        ],
+        "evidence": "Scripted fixtures for every listed family. Agent recordings, where present, are in evals/recordings and name their host, model and trial."
+      },
+      "limitations": [
+        "The writing system must enforce approval and revision checks.",
+        "Submission does not show destination visibility."
+      ],
+      "owner": "commerce-agent-workflows maintainers",
+      "review_when": [
+        "An included schema or specialist skill id changes",
+        "A recorded run contradicts the skill",
+        "Six months after the last review"
+      ]
+    },
+    {
+      "id": "commerce-agent-workflows:commerce-trusted-presentation",
+      "purpose": "Carry authoritative facts, conditions, unknowns and approval terms to users unchanged.",
+      "primary_actors": [
+        "host-application",
+        "buyer-agent-operator",
+        "merchant-assistant-operator"
+      ],
+      "representation": [
+        "buyer",
+        "merchant"
+      ],
+      "participants": [
+        "merchant"
+      ],
+      "inputs": [
+        "User decision",
+        "Source records",
+        "Surfaces"
+      ],
+      "outputs": [
+        {
+          "name": "Presentation record",
+          "format": "references/schemas/records.schema.json#/$defs/presentationRecord",
+          "version": "1.0",
+          "path": "templates/presentation-record.json"
+        }
+      ],
+      "specialist_skills": [
+        "webmcp-browser-agents:webmcp-user-interaction",
+        "ucp-agentic-commerce:ucp-embedded-checkout"
+      ],
+      "validation": {
+        "case_families": [
+          "trusted-presentation"
+        ],
+        "evidence": "Scripted fixtures for every listed family. Agent recordings, where present, are in evals/recordings and name their host, model and trial."
+      },
+      "limitations": [
+        "Does not establish facts or authorize actions."
+      ],
+      "owner": "commerce-agent-workflows maintainers",
+      "review_when": [
+        "An included schema or specialist skill id changes",
+        "A recorded run contradicts the skill",
+        "Six months after the last review"
+      ]
+    },
+    {
+      "id": "commerce-agent-workflows:commerce-agent-evaluations",
+      "purpose": "Author behavior cases and grade recorded outcomes against explicit requirements.",
+      "primary_actors": [
+        "buyer-agent-operator",
+        "merchant-assistant-operator"
+      ],
+      "representation": [
+        "buyer",
+        "merchant"
+      ],
+      "participants": [
+        "merchant",
+        "identity-provider",
+        "payment-provider"
+      ],
+      "inputs": [
+        "Requirements and owners",
+        "Tools and test data",
+        "Recordings"
+      ],
+      "outputs": [
+        {
+          "name": "Behavior case",
+          "format": "references/schemas/outcome.schema.json#/$defs/case",
+          "version": "1.0",
+          "path": "evals/cases.json"
+        },
+        {
+          "name": "Recording",
+          "format": "references/schemas/outcome.schema.json#/$defs/recording",
+          "version": "1.0",
+          "path": "references/schemas/outcome.schema.json"
+        },
+        {
+          "name": "Evaluation result and report",
+          "format": "commerce-agent-workflows/result",
+          "version": "1.0",
+          "path": "scripts/evaluate_outcomes.py"
+        }
+      ],
+      "specialist_skills": [
+        "ucp-agentic-commerce:ucp-conformance",
+        "acp-agentic-commerce:acp-conformance",
+        "x402-agentic-payments:x402-conformance",
+        "trusted-agent-protocol:tap-conformance"
+      ],
+      "validation": {
+        "case_families": [],
+        "evidence": "scripts/test_conformance.py checks the evaluator, including runs that must fail."
+      },
+      "limitations": [
+        "Replay grades the supplied recording only.",
+        "No general agent runtime is included."
+      ],
+      "owner": "commerce-agent-workflows maintainers",
+      "review_when": [
+        "An included schema or specialist skill id changes",
+        "A recorded run contradicts the skill",
+        "Six months after the last review"
+      ]
+    },
+    {
+      "id": "commerce-agent-workflows:pap-personal-agent-protocol",
+      "purpose": "Design, implement and validate Personal Agent Protocol engagement for a company or a personal agent.",
+      "primary_actors": [
+        "company",
+        "personal-agent-operator"
+      ],
+      "representation": [
+        "buyer",
+        "merchant"
+      ],
+      "participants": [
+        "buyer",
+        "identity-provider",
+        "payment-provider"
+      ],
+      "inputs": [
+        "Side of the protocol",
+        "User tasks",
+        "Existing identity, channel and commerce systems"
+      ],
+      "outputs": [
+        {
+          "name": "Engagement design",
+          "format": "references/schemas/records.schema.json#/$defs/papEngagement",
+          "version": "1.0",
+          "path": "templates/pap-engagement.json"
+        },
+        {
+          "name": "Validation record",
+          "format": "references/schemas/records.schema.json#/$defs/papValidation",
+          "version": "1.0",
+          "path": "templates/pap-validation.json"
+        },
+        {
+          "name": "Normalized kit report",
+          "format": "commerce-agent-workflows/pap-kit-import",
+          "version": "1.0",
+          "path": "scripts/import_pap_report.py"
+        }
+      ],
+      "specialist_skills": [
+        "ucp-agentic-commerce:ucp-setup",
+        "ucp-agentic-commerce:ucp-checkout-mcp",
+        "acp-agentic-commerce:acp-setup",
+        "ap2-agentic-payments:ap2-agent-authorization",
+        "trusted-agent-protocol:tap-setup",
+        "stripe-mpp:mpp-setup",
+        "x402-agentic-payments:x402-setup"
+      ],
+      "validation": {
+        "case_families": [
+          "pap-task-coverage",
+          "pap-account-access",
+          "pap-operation-approval",
+          "pap-ucp-purchase"
+        ],
+        "evidence": "Scripted fixtures for every listed family. Agent recordings, where present, are in evals/recordings and name their host, model and trial."
+      },
+      "limitations": [
+        "Fixtures cover decisions, not signatures, tokens or transport.",
+        "The official kit does not cover sign-in, handoff, Direct Conversations, extensions or personal agents."
+      ],
+      "owner": "commerce-agent-workflows maintainers",
+      "review_when": [
+        "scripts/official_sources.py check pap reports a change",
+        "The Company kit changes its report format or coverage",
+        "Signed approval leaves the roadmap",
+        "A recorded run contradicts the skill",
+        "Six months after the last review"
+      ]
+    }
+  ]
+}

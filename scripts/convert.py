@@ -39,32 +39,52 @@ from converters.manifest import (
 from converters.openclaw import convert_all_openclaw
 from converters.skills import convert_all_skills
 
+# Plugin-root resources that converted skills use. Attachments belong in these
+# locations: convert_all_skills() copies SKILL.md files only.
+RESOURCE_DIRS = ("scripts", "audit", "evals", "references", "templates")
+PRUNED_DIRS = ("evals", "references", "templates")
+SOURCE_ONLY = ("evals", "recordings")  # large run evidence; kept once, in the source plugin
+RESOURCE_FILES = ("NOTICE.md", "LICENSE-APACHE-2.0.txt", "MIGRATION.md")
+
+
+def resource_files(plugin_dir: Path, dirname: str) -> list[Path]:
+    """Files under one resource directory that belong in every bundle."""
+    return [p for p in sorted((plugin_dir / dirname).rglob("*")) if p.is_file() and "__pycache__" not in p.parts
+            and p.relative_to(plugin_dir).parts[:2] != SOURCE_ONLY]
+
 
 def copy_resource_dirs(plugin_dir: Path, out_dir: Path, output_root: Path,
                        dry_run: bool = False) -> list[str]:
     """Copy a plugin's executable/reference resource dirs verbatim.
 
     Some plugins ship more than skills: standalone scripts (e.g.
-    commerce-readiness probes), audit rubrics, and eval suites. These are
-    platform-agnostic files the converted skills reference by relative
-    path, so every target gets a byte-identical copy.
+    commerce-readiness probes, with their schemas and profiles), audit
+    rubrics, eval suites, references, templates and notices. These are
+    platform-agnostic files the converted skills find from the plugin root,
+    so every target gets a byte-identical copy.
+
+    References, templates and evals are owned entirely by this function, so
+    files removed from the source are pruned from the output. scripts/ also
+    receives converted hook scripts and is never pruned.
     """
     import shutil
 
     files: list[str] = []
-    for dirname in ("scripts", "audit", "evals"):
-        src = plugin_dir / dirname
-        if not src.is_dir():
-            continue
-        for path in sorted(src.rglob("*")):
-            if path.is_dir() or "__pycache__" in path.parts:
-                continue
-            rel = path.relative_to(plugin_dir)
-            dest = out_dir / rel
+    for dirname in RESOURCE_DIRS:
+        paths = resource_files(plugin_dir, dirname)
+        if not dry_run and dirname in PRUNED_DIRS and (out_dir / dirname).is_dir():
+            shutil.rmtree(out_dir / dirname)
+        for path in paths:
+            dest = out_dir / path.relative_to(plugin_dir)
             files.append(str(dest.relative_to(output_root)))
             if not dry_run:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, dest)
+    for name in RESOURCE_FILES:
+        if (plugin_dir / name).is_file():
+            files.append(str((out_dir / name).relative_to(output_root)))
+            if not dry_run:
+                shutil.copyfile(plugin_dir / name, out_dir / name)
     return files
 
 
@@ -93,7 +113,7 @@ def convert_plugin_gemini(
     Gemini CLI extension layout:
       gemini-extension.json   # Required manifest
       GEMINI.md               # Context file (auto-loaded)
-      hooks.json              # Lifecycle hooks (extension root)
+      hooks/hooks.json        # Lifecycle hooks
       scripts/*.py            # Hook scripts
       skills/*/SKILL.md       # Agent skills
 
@@ -126,14 +146,14 @@ def convert_plugin_gemini(
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(gemini_md, encoding="utf-8", newline="\n")
 
-    # 3. Hooks (hooks.json at extension root, scripts in scripts/)
+    # 3. Hooks (hooks/hooks.json, scripts in scripts/)
     if not dry_run:
         written = convert_all_hooks(plugin_dir, out_dir)
         files.extend(str(p.relative_to(output_root)) for p in written)
     else:
         hooks_json = plugin_dir / "hooks" / "hooks.json"
         if hooks_json.is_file():
-            files.append(str((out_dir / "hooks.json").relative_to(output_root)))
+            files.append(str((out_dir / "hooks" / "hooks.json").relative_to(output_root)))
         scripts_dir = plugin_dir / "hooks" / "scripts"
         if scripts_dir.is_dir():
             for py in sorted(scripts_dir.glob("*.py")):

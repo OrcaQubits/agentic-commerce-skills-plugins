@@ -1,0 +1,60 @@
+{
+  "schema": "commerce-readiness/protocols",
+  "schema_version": "1.0",
+  "notice": "Protocol facts the active checkout checks use. scripts/check_baseline.py compares them with the official schemas.",
+  "acp": {
+    "checkout": {
+      "version": "2026-04-17",
+      "schema_url": "https://raw.githubusercontent.com/agentic-commerce-protocol/agentic-commerce-protocol/main/spec/{version}/json-schema/schema.agentic_checkout.json",
+      "pointer": "/$defs/CheckoutSessionBase",
+      "required": {
+        "id": "string",
+        "status": "string",
+        "currency": "string",
+        "line_items": "array",
+        "totals": "array",
+        "fulfillment_options": "array",
+        "messages": "array",
+        "links": "array",
+        "capabilities": "object"
+      },
+      "status": [
+        "incomplete",
+        "not_ready_for_payment",
+        "requires_escalation",
+        "authentication_required",
+        "ready_for_payment",
+        "pending_approval",
+        "complete_in_progress",
+        "completed",
+        "canceled",
+        "in_progress",
+        "expired"
+      ]
+    }
+  },
+  "ucp": {
+    "checkout": {
+      "version": "2026-08-25",
+      "schema_url": "https://ucp.dev/{version}/schemas/shopping/checkout.json",
+      "pointer": "",
+      "required": {
+        "ucp": "object",
+        "id": "string",
+        "line_items": "array",
+        "status": "string",
+        "currency": "string",
+        "totals": "array",
+        "links": "array"
+      },
+      "status": [
+        "incomplete",
+        "requires_escalation",
+        "ready_for_complete",
+        "complete_in_progress",
+        "completed",
+        "canceled"
+      ]
+    }
+  }
+}

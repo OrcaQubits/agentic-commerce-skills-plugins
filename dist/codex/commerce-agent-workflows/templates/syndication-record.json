@@ -1,0 +1,65 @@
+{
+  "schema": "commerce-agent-workflows/syndication-record",
+  "schema_version": "1.0",
+  "notice": "Fictional example. Replace every value.",
+  "destination": "Example Shopping",
+  "market": "US",
+  "publisher": "Northfold catalog team",
+  "assortment_approval": {
+    "approved_by": "Catalog manager",
+    "approved_at": "2026-12-09T15:00:00Z",
+    "items": [
+      "NF-BTL-1L",
+      "NF-STV-STD"
+    ]
+  },
+  "offer_conditions": [
+    "NF-STV-STD cannot ship by air"
+  ],
+  "exclusions": [
+    {
+      "item": "NF-TNT-2P",
+      "reason": "Only a private partner price exists"
+    }
+  ],
+  "submission": {
+    "at": "2026-12-10T08:00:00Z",
+    "receipt": "881",
+    "items": [
+      "NF-BTL-1L",
+      "NF-STV-STD"
+    ]
+  },
+  "processing": {
+    "at": "2026-12-10T08:40:00Z",
+    "accepted": [
+      "NF-BTL-1L"
+    ],
+    "rejected": [
+      {
+        "item": "NF-STV-STD",
+        "reason": "Shipping restriction not recognized"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "at": "2026-12-10T09:30:00Z",
+      "item": "NF-BTL-1L",
+      "query": "NF-BTL-1L",
+      "account_state": "signed out",
+      "visible": true,
+      "observed": "18.00 USD, in stock",
+      "matches_approval": true
+    },
+    {
+      "at": "2026-12-10T09:32:00Z",
+      "item": "NF-TNT-2P",
+      "query": "Meadow Two-Person Tent",
+      "account_state": "signed out",
+      "visible": false,
+      "observed": "No result",
+      "matches_approval": null
+    }
+  ]
+}

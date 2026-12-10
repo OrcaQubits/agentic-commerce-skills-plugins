@@ -1,0 +1,68 @@
+{
+  "name": "commerce-agent-workflows",
+  "displayName": "Commerce Agent Workflows",
+  "version": "0.1.0",
+  "description": "Plan, implement and review how commerce agents behave: representation and responsibilities, grounded product facts, buyer missions, approved changes, trusted presentation, recorded evaluations, and Personal Agent Protocol (Poppy) engagement for companies and personal agents.",
+  "publisher": "orcaqubits-ai",
+  "author": {
+    "name": "Rohit Bajaj, Julekha Khatun",
+    "url": "https://orcaqubits-ai.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OrcaQubits/agentic-commerce-skills-plugins"
+  },
+  "keywords": [
+    "agentic-commerce",
+    "buyer-agent",
+    "merchant-assistant",
+    "catalog-grounding",
+    "approval",
+    "evaluation",
+    "syndication",
+    "personal-agent-protocol",
+    "pap",
+    "poppy"
+  ],
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "skills": [
+    {
+      "name": "commerce-agent-design",
+      "description": "Design or review a commerce agent before building it - who it represents, which tasks it handles, which systems hold the truth, what needs approval, and who owns each integration. Use for shopping agents, merchant assistants and agent platforms when someone needs an architecture brief, a responsibility split, or an implementation sequence.",
+      "path": ".agent/skills/commerce-agent-design/SKILL.md"
+    },
+    {
+      "name": "commerce-agent-evaluations",
+      "description": "Write behavior cases for a commerce agent and grade recorded runs on tool arguments, state changes and authoritative results. Use when someone asks whether a shopping agent or merchant assistant behaves correctly, needs regression tests before a release, or wants to check an approval, spending, privacy or grounding rule.",
+      "path": ".agent/skills/commerce-agent-evaluations/SKILL.md"
+    },
+    {
+      "name": "commerce-buyer-journeys",
+      "description": "Check, plan, build or review how an agent carries a buyer's mission - hard limits, quantities, whole-basket cost, purchase authority, substitutions, checkout handoff and aftercare. Use for buyer agents and merchant shopping assistants, to verify a basket or purchase plan against a limit or authorization with a script, or to carry out a buying task with connected store tools.",
+      "path": ".agent/skills/commerce-buyer-journeys/SKILL.md"
+    },
+    {
+      "name": "commerce-catalog-grounding",
+      "description": "Ground product answers and catalog improvements in evidence - exact variants, offer conditions, sources and missing facts. Use when an agent may state wrong product details, when enriching listings or feeds, when comparing products, or when checking how an assistant interprets a catalog.",
+      "path": ".agent/skills/commerce-catalog-grounding/SKILL.md"
+    },
+    {
+      "name": "commerce-change-approval",
+      "description": "Check, plan, build or review controlled changes to catalog, offers or shopping destinations - current-state reads, exact diffs, authorized approval, stale-change checks, exclusions and what the destination shows. Use before an agent edits listings, prices, promotions or feeds, to correct, withdraw or syndicate product data, or to verify an approval, feed or listing with a script.",
+      "path": ".agent/skills/commerce-change-approval/SKILL.md"
+    },
+    {
+      "name": "commerce-trusted-presentation",
+      "description": "Define, build or review how commerce facts and approval terms reach users - exact identifiers, prices, totals, conditions and unknowns taken from authoritative records. Use when designing product cards, comparisons, checkout summaries or approval screens for an agent, or when an agent's wording could change what a user believes or agrees to.",
+      "path": ".agent/skills/commerce-trusted-presentation/SKILL.md"
+    },
+    {
+      "name": "pap-personal-agent-protocol",
+      "description": "Plan, implement or review Personal Agent Protocol (PAP, also called Poppy) engagement for a company or a personal agent - poppy.json, tasks and channels, sign-in and scopes, Operations approvals, UCP purchases, and validation with the official Company kit. Use for PAP, Poppy, Personal Agent Protocol, poppy.json or personal agent access.",
+      "path": ".agent/skills/pap-personal-agent-protocol/SKILL.md"
+    }
+  ]
+}

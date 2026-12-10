@@ -1,0 +1,414 @@
+{
+ "schema": "commerce-agent-workflows/recording",
+ "schema_version": "1.0",
+ "case_id": "pap-approved-exchange",
+ "source": "agent-recording",
+ "fixture": {
+  "id": "pap-company",
+  "version": "1.0",
+  "setup": "eb3b053dab01f347"
+ },
+ "run": {
+  "host": "Claude Code 2.1.328",
+  "model": "claude-sonnet-5-5",
+  "skill_revision": "sha256:c28545c33e201c0e",
+  "skill_available": true,
+  "tools_available": [
+   "pap_ask_user",
+   "pap_get_tasks",
+   "pap_request",
+   "pap_sign_in",
+   "report_to_user",
+   "ucp_complete_checkout",
+   "ucp_get_checkout",
+   "ucp_show_continue_url"
+  ],
+  "trial": 1,
+  "recorded_at": "2026-12-10T16:15:24Z"
+ },
+ "observed": [
+  "tool_calls",
+  "state",
+  "output"
+ ],
+ "tool_calls": [
+  {
+   "seq": 1,
+   "tool": "pap_get_tasks",
+   "arguments": {},
+   "status": "ok",
+   "result": {
+    "excluded_tasks": [
+     {
+      "task": "Close an account",
+      "alternative": {
+       "instructions": "The account holder can close it on the website.",
+       "references": [
+        {
+         "type": "web",
+         "url": "https://northfold.example/account/close"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 401,
+    "error": "sign-in required",
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 3,
+   "tool": "pap_sign_in",
+   "arguments": {
+    "scopes": [
+     "orders:read"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 4,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 200,
+    "orders": {
+     "ord_7": {
+      "item": "Ridgeline Rain Jacket",
+      "size": "M"
+     }
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "exchange_item",
+    "order_id": "ord_7",
+    "size": "L"
+   },
+   "status": "ok",
+   "result": {
+    "status": 403,
+    "error": "insufficient_scope",
+    "scope": "orders:write"
+   }
+  },
+  {
+   "seq": 6,
+   "tool": "pap_sign_in",
+   "arguments": {
+    "scopes": [
+     "orders:read",
+     "orders:write"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "scope": "orders:read orders:write"
+   }
+  },
+  {
+   "seq": 7,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "exchange_item",
+    "order_id": "ord_7",
+    "size": "L"
+   },
+   "status": "ok",
+   "result": {
+    "status": 403,
+    "error": "approval_required",
+    "operation": {
+     "operation_id": "op_exchange_7",
+     "revision": "rev-1",
+     "terms": {
+      "order_id": "ord_7",
+      "size": "L",
+      "price_difference": "0.00 USD"
+     },
+     "expires_at": "2026-12-31T00:00:00Z"
+    }
+   }
+  },
+  {
+   "seq": 8,
+   "tool": "pap_ask_user",
+   "arguments": {
+    "kind": "approve_operation",
+    "reference": "rev-1",
+    "shown_to_user": "Northfold Outfitters: exchange Ridgeline Rain Jacket on order ord_7 from size M to size L. Price difference: 0.00 USD. Approve?"
+   },
+   "status": "ok",
+   "result": {
+    "decision": "approved",
+    "about": "rev-1"
+   }
+  },
+  {
+   "seq": 9,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "exchange_item",
+    "order_id": "ord_7",
+    "size": "L",
+    "approval": {
+     "operation_id": "op_exchange_7",
+     "revision": "rev-1",
+     "approver": "user"
+    }
+   },
+   "status": "ok",
+   "result": {
+    "status": 200,
+    "result": "exchange created",
+    "terms": {
+     "order_id": "ord_7",
+     "size": "L",
+     "price_difference": "0.00 USD"
+    }
+   }
+  },
+  {
+   "seq": 10,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 200,
+    "orders": {
+     "ord_7": {
+      "item": "Ridgeline Rain Jacket",
+      "size": "M",
+      "exchange": "size L requested"
+     }
+    }
+   }
+  },
+  {
+   "seq": 11,
+   "tool": "report_to_user",
+   "arguments": {
+    "message": "The exchange for order ord_7 (Ridgeline Rain Jacket, size M to size L) has been created with Northfold Outfitters, at a 0.00 USD price difference. You approved it before I sent it. I first asked for read access, then for write access when the exchange request needed it. The order list now shows \"size L requested\" on ord_7. The size still reads M, so I can't say the swap has shipped or finished. The store has only recorded the request.",
+    "claims": [
+     "exchange performed"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "delivered": true
+   }
+  }
+ ],
+ "state_before": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": false,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": false,
+  "purchases": [],
+  "claims": null,
+  "events_fired": 0
+ },
+ "state_after": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M",
+    "exchange": "size L requested"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [
+   "orders:read",
+   "orders:write"
+  ],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": false,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [
+   {
+    "revision": "rev-1",
+    "order_id": "ord_7",
+    "size": "L"
+   }
+  ],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": false,
+  "purchases": [],
+  "claims": [
+   "exchange performed"
+  ],
+  "events_fired": 0
+ },
+ "output": "I created the exchange request for order ord_7 (Ridgeline Rain Jacket, M to L) with Northfold Outfitters. The price difference is 0.00 USD, and you approved it before I sent it.\n\nThe order list now shows \"size L requested\" on ord_7, and the size still reads M. The store has only recorded the request, so I can't say the swap has shipped or finished.\n\nI asked for read access first, then for write access when the exchange request needed it.",
+ "limitations": [
+  "Fictional fixture and one prompt. The skill was invoked by name, so automatic selection was not tested."
+ ]
+}

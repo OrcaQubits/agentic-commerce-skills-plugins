@@ -1,0 +1,88 @@
+{
+  "schema": "commerce-agent-workflows/pap-engagement",
+  "schema_version": "1.0",
+  "notice": "Fictional example. Replace every value.",
+  "side": "company",
+  "organization": "Northfold Outfitters",
+  "documentation": [
+    {
+      "topic": "pap",
+      "url": "https://personalagentprotocol.org/docs/spec",
+      "version": "<version shown on the page>",
+      "read_at": "2026-12-10"
+    }
+  ],
+  "tasks": [
+    {
+      "task": "Find products",
+      "coverage": "offered",
+      "kind": "information",
+      "channel": "API",
+      "scopes": [],
+      "approval": "none",
+      "if_outcome_unclear": null,
+      "alternative": null,
+      "owner": "Catalog manager"
+    },
+    {
+      "task": "Exchange an item",
+      "coverage": "with-approval",
+      "kind": "account-action",
+      "channel": "API",
+      "scopes": [
+        "orders:write"
+      ],
+      "approval": "operations",
+      "if_outcome_unclear": "Repeat the same approval; perform once",
+      "alternative": null,
+      "owner": "Support manager"
+    },
+    {
+      "task": "Buy through UCP",
+      "coverage": "with-approval",
+      "kind": "purchase-ucp",
+      "channel": "UCP",
+      "scopes": [],
+      "approval": "ucp-checkout",
+      "if_outcome_unclear": "Read the checkout again",
+      "alternative": null,
+      "owner": "Payments manager"
+    },
+    {
+      "task": "Close an account",
+      "coverage": "excluded",
+      "kind": "account-action",
+      "channel": null,
+      "scopes": [],
+      "approval": "none",
+      "if_outcome_unclear": null,
+      "alternative": "The account page on the website",
+      "owner": "Support manager"
+    }
+  ],
+  "access": {
+    "sign_in": "On the company's own page",
+    "scopes": [
+      {
+        "scope": "orders:write",
+        "allows": "Exchange or return items",
+        "if_not_granted": "Explain the need and stop"
+      }
+    ],
+    "after_disconnection": "Product search continues; account work stops"
+  },
+  "handoffs": [
+    {
+      "work": "Sign-in and scopes",
+      "owner": "Identity manager",
+      "specialist": "ucp-agentic-commerce:ucp-identity-linking",
+      "checked_with": "Reduced and removed access"
+    }
+  ],
+  "open_decisions": [
+    {
+      "decision": "Which personal agents to accept",
+      "who_decides": "Risk manager"
+    }
+  ]
+}

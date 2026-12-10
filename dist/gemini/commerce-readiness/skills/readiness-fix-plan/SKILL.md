@@ -1,71 +1,77 @@
 ---
 name: readiness-fix-plan
 description: >
-  Turn an existing readiness audit (report/score.json) into a sequenced,
-  stack-aware fix plan — each gap mapped to the marketplace skill that closes
-  it, ordered by dependency and priority, with effort estimates. Use after
-  readiness-audit when the user says "make me a plan", "what do we fix first",
-  or wants issues for their tracker.
+  Turn a readiness report into a sequenced plan with owners, separating
+  deployment fixes, missing prerequisites, test-tool fixes and verification
+  work. Use after a readiness audit when someone asks what to fix first, wants
+  tracker issues, or has an older score.json to act on.
 ---
 
-# Readiness Fix Plan
+# Readiness fix plan
 
-You turn a `score.json` from `readiness-audit` into a plan a team can
-execute. The audit says *what* is broken; you decide *order*, *owner-sized
-chunks*, and *which skill does the work*.
+Turn findings into work a team can assign. Keep four kinds of work apart,
+because only one of them changes the deployment.
 
-## Inputs
+| Type | Meaning | Done when |
+| --- | --- | --- |
+| `deployment-fix` | A criterion was observed not to hold | The same check passes |
+| `prerequisite` | A credential, input or permission is missing | The blocked check can run |
+| `test-tool-fix` | The probe failed or cannot read a valid response | The check gives a result |
+| `verification` | Evidence is missing or conflicts | An observation is recorded |
 
-- **`report/score.json`** — required. If absent, run `readiness-audit`
-  first (or ask the user where their score.json lives).
-- **Repo path** — optional but changes the quality of the plan: with it you
-  can name the actual framework and files; without it, hints stay generic.
-- **Format** — plan in chat (default), and/or one issue block per gap
-  ready to paste into a tracker.
+## 1. Read the report
 
-## Building the plan
+Find the plugin root: `${CLAUDE_PLUGIN_ROOT}` in Claude Code, otherwise the
+nearest parent folder of this file that contains `scripts/read_report.py`.
 
-1. **Read every module** in score.json — statuses, failing sub-checks,
-   evidence strings, `fix_skill` fields. The evidence strings are verbatim
-   probe output; quote them, don't paraphrase.
-2. **Order by dependency first, priority second:**
-   - An r1 blocker is always step 1 — nothing else is testable until agents
-     can fetch.
-   - Discovery (r2) before transactability (r4): an endpoint nobody can
-     find might as well not exist. Payment (r5) after checkout (r4).
-   - Within a tier, sort by `priority` (already computed:
-     `impact × (6 − complexity)`).
-3. **Detect the stack** if a repo path was given (package.json / Gemfile /
-   composer.json / requirements.txt), and route platform-shaped gaps to the
-   platform plugin: Product JSON-LD on a WooCommerce site is
-   `woocommerce-commerce:woo-catalog`, on Magento
-   `magento2-commerce:magento-catalog` — the generic `fix_skill` in
-   score.json is the fallback, not the final answer.
-4. **Size each step** — small (config/file drop: discovery docs, robots,
-   llms.txt), medium (structured data, OAuth wiring), large (checkout
-   endpoint, delegated payment). Flag the larges as projects, not tasks.
-5. **State the projected score** after the small+medium steps, computed
-   from the actual weights in score.json — never estimated.
+```bash
+python "<plugin-root>/scripts/read_report.py" report/readiness.json
+```
 
-## Plan format
+The same command reads a version 1 `score.json`. Its values are labelled, not
+converted: an old `false` could mean a failure, a timeout or an optional item.
+Run the listed version 2 checks before planning work from them.
 
-| # | Fix | Module | Skill to invoke | Size | +pts |
-|---|-----|--------|-----------------|------|-----:|
+If there is no report, run `commerce-readiness:readiness-audit` first.
 
-Follow the table with one short paragraph per **large** item explaining
-what it involves and what to read first (e.g. delegated payment → read
-`ap2-agentic-payments:ap2-agent-authorization` before designing).
+## 2. Order the work
 
-**Issue blocks** (on request): title
-`agentic-readiness: <sub-check> (<module id>)`, body = evidence verbatim +
-fix steps + skill to invoke + re-probe command.
+1. Required failures that put buyers or the business at risk, such as an exposed
+   private offer or private key.
+2. Prerequisites that unblock required checks.
+3. Other required failures.
+4. Required verification and tool fixes.
+5. Optional items the business actually wants.
 
-## Rules
+Follow `blocked_by` inside each step. Do not delay a feed or checkout fix
+because public pages refuse a user-agent; those are different routes.
 
-- Never add gaps the audit didn't find, and never drop one silently — if
-  you exclude a gap (e.g. MPP on a store that will never sell API access),
-  say so and mark it deliberate.
-- Don't promise score → revenue. The plan closes capability gaps; adoption
-  is the merchant's traffic, catalog, and price doing their job.
-- Verification is part of every step: each fix ends with its module's
-  re-probe command, and the plan ends with one full re-audit.
+## 3. Assign each item
+
+Before describing a protocol fix, run
+`python "<plugin-root>/scripts/official_sources.py" check <topics>` and read the current
+page, for example https://ucp.dev/latest/specification/overview/ or
+https://www.agenticcommerce.dev/docs. The skill you hand it to must do the same before
+writing code.
+
+- Use the finding's owner. Replace a role with a name only if the user gives one.
+- Use its skill, or a better platform skill if you know the stack: catalog markup
+  on WooCommerce is `woocommerce-commerce:woo-catalog`. Read the repository when
+  you have it and name the files involved.
+- If no skill fits, keep the owner and action. That is a complete entry.
+- Estimate effort only with a stated basis, such as the code you read.
+
+## Output
+
+| # | Type | Check | Why, from the evidence | Owner | Action | Skill | Verify with |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+
+For tracker issues, use one item per finding: the criterion, its requirement
+basis, the quoted evidence, the action and the command that verifies it.
+
+Rules:
+
+- Do not project scores, conversion or sales.
+- Do not drop a finding silently. An excluded one needs a recorded reason.
+- Do not turn `unknown` into a defect or a pass.
+- Verify with the same profile, version and configuration, and keep the history.

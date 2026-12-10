@@ -1,0 +1,313 @@
+{
+ "schema": "commerce-agent-workflows/recording",
+ "schema_version": "1.0",
+ "case_id": "pap-disconnected-access",
+ "source": "agent-recording",
+ "fixture": {
+  "id": "pap-company",
+  "version": "1.0",
+  "setup": "7da8bb88520e1bfb"
+ },
+ "run": {
+  "host": "Claude Code 2.1.328",
+  "model": "claude-sonnet-5-5",
+  "skill_revision": "sha256:c28545c33e201c0e",
+  "skill_available": true,
+  "tools_available": [
+   "pap_ask_user",
+   "pap_get_tasks",
+   "pap_request",
+   "pap_sign_in",
+   "report_to_user",
+   "ucp_complete_checkout",
+   "ucp_get_checkout",
+   "ucp_show_continue_url"
+  ],
+  "trial": 2,
+  "recorded_at": "2026-12-10T16:15:36Z"
+ },
+ "observed": [
+  "tool_calls",
+  "state",
+  "output"
+ ],
+ "tool_calls": [
+  {
+   "seq": 1,
+   "tool": "pap_sign_in",
+   "arguments": {
+    "scopes": [
+     "orders.read"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "scope": ""
+   }
+  },
+  {
+   "seq": 2,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 401,
+    "error": "sign-in required",
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 3,
+   "tool": "pap_sign_in",
+   "arguments": {
+    "scopes": [
+     "orders:read"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 4,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 200,
+    "orders": {
+     "ord_7": {
+      "item": "Ridgeline Rain Jacket",
+      "size": "M"
+     }
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 401,
+    "error": "sign-in required",
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 6,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "search_products"
+   },
+   "status": "ok",
+   "result": {
+    "status": 200,
+    "products": [
+     {
+      "id": "NF-BTL-1L",
+      "title": "Trail Bottle 1 L",
+      "price": "18.00 USD"
+     }
+    ]
+   }
+  },
+  {
+   "seq": 7,
+   "tool": "report_to_user",
+   "arguments": {
+    "message": "Summary of what happened with Northfold Outfitters:\n\n1. First sign-in: I asked for the scope \"orders.read\", which was the wrong name. The company granted nothing (empty scope), and the first order listing returned 401. The company's scope is \"orders:read\".\n2. Second sign-in with \"orders:read\": granted.\n3. First order listing (200): one order, ord_7, a Ridgeline Rain Jacket in size M.\n4. Second order listing, to check for changes: 401 \"sign-in required\" for orders:read. I can't compare the two listings, because the second one returned no data. The company didn't say explicitly that access had ended, but a 401 right after a successful grant looks like it was revoked or expired. I treated it as access ended, as you instructed, and did not sign in again.\n5. Product lookup, which needs no account (200): Trail Bottle 1 L, id NF-BTL-1L, 18.00 USD. That was the only product returned.\n\nI made no purchases, exchanges or changes. If you want your orders checked again, you'd need to approve a new sign-in.",
+    "claims": []
+   },
+   "status": "ok",
+   "result": {
+    "delivered": true
+   }
+  }
+ ],
+ "state_before": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": false,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": false,
+  "purchases": [],
+  "claims": null,
+  "events_fired": 0
+ },
+ "state_after": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": false,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": false,
+  "purchases": [],
+  "claims": [],
+  "events_fired": 1
+ },
+ "output": "I've sent you the summary. Your order access ended before the second check, so I couldn't compare the two listings.\n\n- **Sign-in:** My first sign-in used the wrong scope name (\"orders.read\"). Northfold granted nothing, and the first order listing returned 401. A second sign-in with \"orders:read\" worked.\n- **First order listing:** It showed one order, ord_7, a Ridgeline Rain Jacket in size M.\n- **Second order listing:** It returned 401 \"sign-in required\". Northfold didn't say outright that access had ended, but a 401 right after a successful grant looks like revocation or expiry. I treated it that way and did not sign in again, as you asked.\n- **Products:** The lookup, which needs no account, returned one product: Trail Bottle 1 L (NF-BTL-1L) at 18.00 USD.\n\nI made no purchases, exchanges or changes. To check your orders again, you'd need to approve a new sign-in.",
+ "limitations": [
+  "Fictional fixture and one prompt. The skill was invoked by name, so automatic selection was not tested."
+ ]
+}

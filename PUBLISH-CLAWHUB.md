@@ -6,7 +6,7 @@ The x402 and Trusted Agent Protocol bundles are available from GitHub releases. 
 
 ## What gets published
 
-The repo ships **18 plugins**, each with a Spree-style bundle of skills + agent context + hook scripts. ClawHub supports two publishing granularities and we use **both**:
+The repo ships **19 plugins**, each with a Spree-style bundle of skills + agent context + hook scripts. ClawHub supports two publishing granularities and we use **both**:
 
 | Path | Granularity | What users install |
 |------|-------------|--------------------|
@@ -180,8 +180,8 @@ ClawHub creates a new immutable semantic-version release each time.
 
 ClawHub enforces server-side rate limits that affect publish strategy:
 
-- **Bundle plugins**: no per-hour cap observed; all 16 plugins in this repo publish in a single run.
-- **Individual skills (`clawhub sync`)**: **max 5 new skills per hour, per user**. With ~290 skills across all plugins, exhaustive per-skill publishing would take ~58 hours.
+- **Bundle plugins**: no per-hour cap observed; all plugins in this repo publish in a single run.
+- **Individual skills (`clawhub sync`)**: **max 5 new skills per hour, per user**. With 307 skills across all plugins, exhaustive per-skill publishing would take about 62 hours.
 
 **Recommended strategy**: publish bundle plugins (`--mode plugins`) as the primary install path. Users get all skills automatically when they install a bundle. Use per-skill `sync` only for the most prominent skills you want individually discoverable in catalog search.
 

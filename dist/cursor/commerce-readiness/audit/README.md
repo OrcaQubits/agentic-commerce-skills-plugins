@@ -1,60 +1,84 @@
-# Readiness rubrics
+# How readiness results are decided
 
-Machine-testable companions to the probe scripts. One file per module
-(`r1.md` … `r6.md`). The `readiness-audit` skill loads these to interpret
-probe output and explain scores; the scripts in `../scripts/` are the
-executable source of truth for probes and weights.
+An assessment answers one question: for this target, under this profile, which
+checks were met, not met, or not established? It does not produce a readiness
+score. These are this repository's assessment rules, not protocol requirements.
 
-## Consistency contract
+## Where things live
 
-Three layers must agree on module ids, sub-check names, and weights:
+| File | Role |
+| --- | --- |
+| `scripts/contract/checks.json` | Each check's criterion, requirement basis, owner, limits and next step |
+| `scripts/contract/profiles.json` | Versioned scopes: which checks are required or optional |
+| `scripts/contract/sources.json`, `protocols.json` | Official links, reviewed versions and the checkout fields compared with official schemas |
+| `scripts/contract/readiness-v2.schema.json` | `readiness.json` and supplied evidence records |
+| `scripts/contract/config.schema.json` | Agreed endpoints and scope; it has no credential fields |
+| `scripts/probe_*.py` | What is requested and how a response is classified |
+| `audit/r1.md` to `r6.md` | How to read each group |
+| `audit/source-baseline.md` | Sources reviewed, versions and known differences |
 
-```
-scripts/probe_<module>.py   ←  executable source of truth (probes + weights)
-audit/r{N}.md               ←  documents the same sub-checks, same weights
-report READINESS.md         ←  renders them (generated, never hand-edited)
-```
+The contract files sit under `scripts/` so a scripts-only deployment has them.
+`test_scoring.py` fails when a rubric and the catalog list different checks.
 
-When a probe script gains, drops, or re-weights a sub-check, update the
-matching rubric file in the same commit. The rubric may explain *why* a
-check exists and how to fix a failure; it may never disagree with the
-script about *what* is checked or its weight.
+## Results
 
-## File format
+| Situation | Result |
+| --- | --- |
+| The criterion was observed to hold | `pass` |
+| A valid response demonstrably violates the criterion, or a defined reachability test misses its deadline | `fail` |
+| The site declares a newer protocol version than the check was written for | `unknown`; the check needs updating |
+| The probe crashed or cannot parse a supported response | `unknown`, with the error under `tool_errors` |
+| A timeout, rate limit or server error hides the behavior | `unknown` |
+| The test was not run, evidence is insufficient, or observations conflict | `unknown` |
+| A credential, input or permission is known to be missing | `blocked`, naming it |
+| The capability is outside the selected route | `not-applicable`, with the reason |
+| A guessed path returns 404 | Recorded; never a failure by itself |
+| Support is advertised but untested | The declaration is kept and the behavior stays `unknown` or `blocked` |
 
-```markdown
----
-id: r{N}
-title: <short module name>
-impact: <1-5>          # how much agent-commerce outcome hinges on this
-complexity: <1-5>      # how hard the typical fix is
-script: probe_<module>.py
-weight_total: <shallow total> [deep: <deep total>]
----
+A 404 fails a criterion only when the route is selected and an official rule
+puts the document at that exact location.
 
-# r{N} — <title>
+**Blocking follows the route.** When every named agent user-agent is refused,
+passes that probes found on the public-page route become `blocked`. Failures stay
+visible, and protocol endpoints, feeds and supplied records are unaffected.
 
-## What this measures        (2-4 sentences, why an agent cares)
-## Sub-checks                (table: name | pass when | weight | fix skill)
-## N/A condition             (when the module genuinely doesn't apply)
-## Fix guidance              (which plugin skills close each gap, in order)
-```
+**Exclusions are limited.** A configured `not_applicable` entry needs a
+justification, applies only to optional or excludable checks, and never
+replaces an observed failure. A supplied `not-applicable` record follows the same
+rules.
 
-## Scoring (all modules)
+## Evidence
 
-- **Pass** — points ≥ 85% of weight_total
-- **Partial** — ≥ 30%
-- **Fail** — < 30%
-- **Blocked** — r1 found agent fetchers blocked; r2–r5 are gated. Their probe evidence (gathered with a browser UA) is reported but **excluded from the weighted score** — it shows what becomes reachable once the wall comes down
-- **priority = impact × (6 − complexity)** — higher = fix first
+Specification evidence, declarations and observations are separate records and
+may conflict. A declaration never changes a result. Conflicting observations
+give `unknown` and keep both. A `synthetic-fixture` record settles a check only
+when the assessed environment is itself `synthetic`.
 
-## Evidence rules (binding)
+`review` is separate from the result. A machine can record a pass; accepting or
+publishing it is a decision for a named reviewer in your organization.
 
-- A conclusion comes from **HTTP response bytes only** — never from a repo,
-  a marketing page, or an assumption about the platform.
-- A probe that cannot complete (timeout, auth wall, JS-only render)
-  **fails** its sub-check, with the reason in the evidence string.
-- Ambiguous responses get the conservative reading: a 400 naming a
-  protocol's field proves the endpoint validates a schema, not that the
-  protocol is implemented.
-- Weight-0 rows are skipped deep probes — they never lower a shallow score.
+## Summary figures
+
+With P passed, F failed, U unknown and B blocked:
+
+- completion coverage is `(P+F)/(P+F+U+B)`
+- check pass rate is `P/(P+F)`
+
+Not-applicable checks are listed but not counted. A zero denominator gives
+`null`, shown as "not assessed". Compare figures only between reports with the
+same target, scope and profile version.
+
+## Request policy
+
+Default mode sends GET, OPTIONS and MCP `tools/list`. Every request goes through
+`scripts/lib/request_policy.py`, which inspects the body rather than trusting a
+label. Active operations need an authorized host and a named operation:
+
+| Operation | Effect |
+| --- | --- |
+| `acp.checkout.create` | Creates a session; may hold inventory or trigger automation |
+| `acp.checkout.malformed` | Sends invalid JSON to the checkout endpoint |
+| `ucp.checkout.create` | Creates a checkout; may hold inventory or trigger automation |
+| `nlweb.ask` | Asks one question; may incur model cost |
+
+No operation completes a checkout, delegates a credential, approves or pays.

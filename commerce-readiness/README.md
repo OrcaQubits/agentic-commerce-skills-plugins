@@ -1,169 +1,169 @@
-# Commerce Readiness — Agentic Commerce Gap Audit
+# Commerce Readiness
 
-**Is your store ready for AI agents to buy from it?** This plugin answers
-that with executable evidence, not opinion: six stdlib-only Python probes
-score a live site on the full agentic commerce stack, and every gap maps to
-the skill in this marketplace that closes it.
+Find out what is established about a store or commerce integration, what is
+not, and who should act next. Executable probes observe one target against a
+versioned profile. Each check ends as `pass`, `fail`, `unknown`, `blocked` or
+`not-applicable`, with its basis, evidence, limits and next action.
 
-```
+```bash
 python commerce-readiness/scripts/readiness_audit.py https://shop.example.com --out report/
 ```
 
-```
-Score 18/40 (45%) · 1 Pass · 3 Partial · 2 Fail
-r1 Reachable       PASS     7/7   agents can fetch the site
-r2 Discoverable    PARTIAL  4/8   UCP profile live · no ACP doc · no agent card
-r3 Comprehensible  PASS     7/7   ProductGroup JSON-LD with price+availability
-r4 Transactable    PARTIAL  2/5   MCP tools/list answers · no REST checkout
-r5 Payable         PARTIAL  2/6   payment handlers declared · no delegate_payment
-r6 Trustworthy     PARTIAL  4/7   OAuth discovery live · no signing keys
+```text
+Public surface survey: 9 passed, 1 failed, 2 unknown, 4 blocked; 10 of 16 applicable checks completed.
 ```
 
-## The six modules
+The figures above are illustrative. There is no overall readiness score, and a
+pass rate says nothing about recommendations or sales.
 
-| ID | Module | Question it answers | Weight |
-|----|--------|--------------------|-------:|
-| r1 | **Reachable** | Can an agent's fetcher get past your WAF at all? | 7 |
-| r2 | **Discoverable** | Can it find your UCP/ACP/A2A discovery docs, llms.txt, feed? | 8 |
-| r3 | **Comprehensible** | Does your product page carry JSON-LD an agent can price from? | 7 |
-| r4 | **Transactable** | Do your checkout surfaces (ACP, UCP, MCP, NLWeb) answer? | 5 (12 deep) |
-| r5 | **Payable** | Payment handlers, delegated payment, AP2, HTTP 402? | 6 |
-| r6 | **Trustworthy** | OAuth discovery, signing keys, TLS, structured errors? | 7 |
+Upgrading from 1.x? The output format changed. See [MIGRATION.md](MIGRATION.md).
 
-Scoring: **Pass** ≥ 85% · **Partial** ≥ 30% · **Fail** below · **Blocked**
-when r1 finds agent fetchers walled out (then r2–r5 are gated on the WAF
-fix). Priority = `impact × (6 − complexity)`.
+## Choose a profile
 
-## Structure
+| Profile | Answers | Evidence |
+| --- | --- | --- |
+| `public-survey` (default) | What can be observed from a URL across R1 to R6? | Public requests |
+| `public-catalog` | Can sampled product pages be fetched and read? | Public requests |
+| `syndication` | Is the approved catalog correct at one destination? | Supplied records |
+| `checkout-ucp`, `checkout-acp` | Does the selected checkout route create a valid session? | Public requests, authorized tests or records |
+| `mcp-interface`, `nlweb-interface` | Are the agreed tools or question endpoint exposed? | Configured endpoint |
+| `payment-402` | Do agreed paid resources return a valid challenge? | Configured resources |
+| `pap-company`, `pap-personal-agent` | Are Personal Agent Protocol responsibilities met? | Supplied records; `poppy.json` for companies |
 
+`--list-profiles` prints every check and limit. Unselected, undeclared protocols
+are `not-applicable`, not gaps.
+
+## Check groups
+
+| ID | Group | Observes |
+| --- | --- | --- |
+| R1 | Fetch access | What this environment receives with browser and agent user-agent strings |
+| R2 | Declared discovery | UCP, A2A and PAP documents, sitemap, llms.txt |
+| R3 | Catalog representation | Identifiers, variants and offers in sampled JSON-LD |
+| R4 | Interaction surfaces | Declared MCP tools; checkout creation when authorized |
+| R5 | Payment signals | Declared handlers, AP2 capability, HTTP 402 challenges |
+| R6 | Trust and access signals | HTTPS, identity metadata, published keys |
+
+Syndication and Personal Agent Protocol checks have no group; their IDs carry
+the scope. [audit/README.md](audit/README.md) defines every result rule.
+
+## Configure the scope
+
+Agreed facts go in a JSON file that follows
+[config.schema.json](scripts/contract/config.schema.json):
+
+```json
+{
+  "environment": "staging",
+  "market": "US",
+  "product_urls": ["https://staging.example.com/products/trail-jacket"],
+  "acp": {"api_base_url": "https://api.staging.example.com", "test_item_id": "test-item"}
+}
 ```
-commerce-readiness/
-├── agents/readiness-expert.md        # Orchestrating subagent
-├── skills/
-│   ├── readiness-audit/              # Full audit: probe → score → report → map
-│   ├── readiness-quick-check/        # 60-second triage (r1 + r2 only)
-│   └── readiness-fix-plan/           # score.json → sequenced, stack-aware plan
-├── audit/                            # Rubrics: what each sub-check means + fix path
-│   ├── README.md                     #   format + consistency contract + evidence rules
-│   └── r1.md … r6.md
-├── scripts/                          # Executable probes — Python 3.8+, stdlib only
-│   ├── lib/probe.py                  #   bounded HTTP, JSON-LD extractor, UCP profile parser
-│   ├── probe_agent_access.py         #   r1 — agent-UA reachability vs browser baseline
-│   ├── probe_discovery.py            #   r2 — /.well-known/{ucp,acp.json,agent-card.json}, llms.txt, feed
-│   ├── probe_catalog.py              #   r3 — Product/ProductGroup JSON-LD, Offer/price/availability
-│   ├── probe_transact.py             #   r4 — ACP + UCP checkout, MCP tools/list, NLWeb /ask
-│   ├── probe_payments.py             #   r5 — handlers, delegate_payment, AP2 signal, HTTP 402
-│   ├── probe_trust.py                #   r6 — OAuth discovery, signing keys, TLS, error shape
-│   ├── readiness_audit.py            #   runner: parallel probes → READINESS.md + score.json
-│   ├── mcp_server.py                 #   MCP endpoint exposing the audit as callable tools
-│   ├── test_scoring.py               #   offline unit tests (scoring, surfaces, parsers) — no network
-│   └── test_mcp_server.py            #   offline MCP integration tests (fixture storefront, SSRF, deep refusal)
-└── evals/readiness.json              # Behavior evals incl. refusal cases
+
+It has no credential fields, and unknown members are rejected.
+
+## Supply evidence
+
+Some behavior cannot be seen from outside. `--evidence` accepts records from
+people, test suites and integrations:
+
+```json
+{
+  "schema": "example/records",
+  "schema_version": "1.0",
+  "records": [{
+    "check_id": "syndication.exclusions",
+    "kind": "observation",
+    "observation": "fail",
+    "reason": "Excluded item NF-204 is still listed.",
+    "method": "live-integration",
+    "statement": "Searched the destination for the 12 excluded identifiers.",
+    "source": "destination listing export 2026-12-10",
+    "recorded_at": "2026-12-10T09:00:00Z",
+    "target": "Example Shopping US"
+  }]
+}
 ```
 
-## Design principles
+A `declaration` never changes a result. Records for another target, market or
+environment are listed in the report but not used.
 
-- **Evidence over impressions.** Every score derives from HTTP response
-  bytes. A repo file, platform default, or vendor assurance is a fix hint,
-  never a Pass. A probe that can't complete *fails* with the reason
-  recorded — there is no Unknown.
-- **Shape over status.** A checkout stub answering 200 with a non-canonical
-  body is not ready — agents parse fields. Deep mode validates ACP's
-  canonical CheckoutSession (`object`, status enum, top-level
-  `line_items[]`, `totals`) and UCP's status enum.
-- **Safe by default.** Shallow mode sends GET/OPTIONS plus MCP `tools/list`
-  (a pure read). `--deep` — which POSTs demo-SKU checkout creates — is
-  opt-in, idempotency-keyed, and should target staging. Never run deep
-  against a site you don't operate.
-- **Zero dependencies.** Pure Python stdlib. No pip install, works on a
-  fresh Windows/macOS/Linux machine.
-- **The marketplace is the fix.** Every failing sub-check carries a
-  `fix_skill` — the audit is the front door; the other 15 plugins are the
-  toolbox. Each fixing skill fetches the live protocol spec before writing
-  code.
+## Active tests
 
-## Usage with Claude Code
+Default mode sends GET, OPTIONS and MCP `tools/list`. Other requests need both a
+host you are authorized to test and the operations to send:
 
 ```bash
-claude --plugin-dir "commerce-readiness"
+python scripts/readiness_audit.py https://staging.example.com --profile checkout-acp --config assessment.json \
+  --active acp.checkout.create,acp.checkout.malformed --authorize-target api.staging.example.com
 ```
 
-| Skill | Invoke | Purpose |
-|-------|--------|---------|
-| **readiness-audit** | auto, or `/commerce-readiness:readiness-audit` | Full six-module audit with report + gap map |
-| **readiness-quick-check** | auto | 60-second r1+r2 triage, safe on any public site |
-| **readiness-fix-plan** | auto | Turn score.json into a sequenced, stack-aware plan |
+A created session can hold inventory or trigger automation, so prefer staging.
+No operation completes a checkout, pays or approves.
 
-Example prompts:
+## Outputs
 
+- `readiness.json`: findings in [schema 2.0](scripts/contract/readiness-v2.schema.json)
+- `READINESS.md`: the same report for people
+- `history/`: every earlier report. Changes are listed only when target, scope
+  and profile version match.
+
+`python scripts/read_report.py report/readiness.json` prints open work by type.
+
+## Skills
+
+| Skill | Purpose |
+| --- | --- |
+| `readiness-audit` | Choose a scope, run the assessment and explain it |
+| `readiness-quick-check` | Look at R1 and R2 for any public site |
+| `readiness-fix-plan` | Separate fixes, prerequisites, tool work and verification, with owners |
+
+```bash
+claude --plugin-dir ./commerce-readiness
 ```
-Is https://mystore.com ready for agentic commerce?
-Quick-check https://competitor.com — can agents even see them?
-Turn report/score.json into a fix plan; our stack is Next.js + Medusa.
-Fix the ACP discovery gap from the audit, then re-probe.
-```
 
-## Serve the audit as an MCP endpoint
-
-Any MCP client — Claude, ChatGPT, Gemini, another agent — can call the
-audit as a tool. The server is the same stdlib-only Python as the probes:
+## Serve it over MCP
 
 ```bash
 python scripts/mcp_server.py --host 0.0.0.0 --port 8765 --path /mcp
 ```
 
-```bash
-curl -sS -X POST localhost:8765/mcp -H 'content-type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"readiness_quick_check","arguments":{"url":"https://shop.example.com"}}}'
-```
+`readiness_audit` and `readiness_quick_check` return the version 2.0 report as
+`structuredContent`, built by the same code as the command line. Check
+`schema_version` before reading it.
 
-Tools: **`readiness_audit`** (url, modules?, deep?) and
-**`readiness_quick_check`** (url) — results arrive as `structuredContent`
-(the score.json payload) plus a one-line text summary. Written against the
-`2026-07-28` stateless MCP revision; also answers handshake-era
-`initialize` so older clients work.
+The server fetches URLs that callers supply, so:
 
-**Safe by default, because it fetches caller-supplied URLs from wherever
-it runs:**
+- Requests, redirects and advertised endpoints that resolve to non-public
+  addresses are refused, and each exchange has a total time limit. `MCP_ALLOW_PRIVATE=1` is for local testing only.
+- Active operations are refused unless the operator sets `READINESS_ALLOW_DEEP=1`
+  and lists hosts in `READINESS_AUTHORIZED_TARGETS`.
+- At most `MAX_CONCURRENT_AUDITS` assessments run at once (default 4). Put TLS and
+  rate limiting on the proxy, and allow about 120 seconds per request.
 
-- **SSRF guard** — targets resolving to loopback/private/link-local/
-  metadata ranges are refused (`MCP_ALLOW_PRIVATE=1` overrides, for local
-  testing only)
-- **Deep mode refused** unless the operator sets `READINESS_ALLOW_DEEP=1`
-  — a public endpoint must not let anonymous callers aim checkout-creating
-  probes at third parties
-- **Bounded concurrency** (`MAX_CONCURRENT_AUDITS`, default 4); put rate
-  limiting and TLS on the fronting proxy
-
-Behind nginx, this is the location block (adjust the upstream):
-
-```nginx
-location = /mcp {
-    limit_req zone=web_limit burst=20 nodelay;
-    proxy_pass http://readiness-mcp:8765/mcp;
-    proxy_set_header Host $host;
-    proxy_read_timeout 120s;   # a full shallow audit can take ~60s
-}
-```
-
-The endpoint passes this plugin's own r4 sub-check ("MCP endpoint answers
-tools/list") — the audit and the server dogfood each other.
-
-## Standalone CLI (no Claude required)
+## Stay current
 
 ```bash
-# full audit → report/READINESS.md + report/score.json
-python scripts/readiness_audit.py https://shop.example.com --out report/
-
-# deep mode (POST probes; see safety note) against staging
-python scripts/readiness_audit.py https://staging.shop.example.com --deep
-
-# one module, machine-readable
-python scripts/probe_discovery.py shop.example.com --json
-
-# scoped run
-python scripts/readiness_audit.py shop.example.com --modules r1,r2 --json-only
+python scripts/official_sources.py check
+python scripts/check_baseline.py --latest
 ```
+
+The first prints the current official documentation links and any version change. The
+second compares the checkout baseline with the official schemas. A site that declares a
+newer version than a check knows is reported as `unknown`, not as failing.
+
+## Verify the plugin
+
+```bash
+python scripts/test_scoring.py
+python scripts/test_payments.py
+python scripts/test_mcp_server.py
+```
+
+The suites are offline. Everything the scripts need is under `scripts/`, so that
+directory can be deployed alone. Sources and review triggers are in
+[audit/source-baseline.md](audit/source-baseline.md).
 
 ## License
 

@@ -1,0 +1,1820 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Working records, schema version 1.0",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "maybe": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "label": {
+      "enum": [
+        "supplied",
+        "retrieved",
+        "inferred",
+        "not-established"
+      ]
+    },
+    "money": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "fact": {
+      "type": "object",
+      "required": [
+        "id",
+        "subject",
+        "attribute",
+        "value",
+        "label",
+        "source",
+        "recorded_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "subject": {
+          "$ref": "#/$defs/text"
+        },
+        "attribute": {
+          "$ref": "#/$defs/text"
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/maybe"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "source": {
+          "$ref": "#/$defs/maybe"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/maybe"
+        },
+        "basis": {
+          "$ref": "#/$defs/maybe"
+        },
+        "conflict": {
+          "$ref": "#/$defs/maybe"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "market",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "market": {
+          "$ref": "#/$defs/maybe"
+        },
+        "currency": {
+          "$ref": "#/$defs/maybe"
+        },
+        "language": {
+          "$ref": "#/$defs/maybe"
+        }
+      }
+    },
+    "evidenceLedger": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "question",
+        "representation",
+        "scope",
+        "facts",
+        "open_questions",
+        "proposed_corrections",
+        "interpretation_checks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/evidence-ledger"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "representation": {
+          "enum": [
+            "buyer",
+            "merchant"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact"
+          }
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "question",
+              "ask"
+            ],
+            "properties": {
+              "question": {
+                "$ref": "#/$defs/text"
+              },
+              "ask": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "proposed_corrections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "subject",
+              "field",
+              "from",
+              "to",
+              "fact"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/text"
+              },
+              "field": {
+                "$ref": "#/$defs/text"
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "unit": {
+                "$ref": "#/$defs/maybe"
+              },
+              "fact": {
+                "$ref": "#/$defs/text"
+              },
+              "applies_because": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          }
+        },
+        "interpretation_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "question",
+              "expected"
+            ],
+            "properties": {
+              "question": {
+                "$ref": "#/$defs/text"
+              },
+              "expected": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "missionRecord": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "representation",
+        "goal",
+        "scope",
+        "items",
+        "hard_constraints",
+        "whole_basket_limit",
+        "preferences",
+        "assumptions",
+        "quote",
+        "authority",
+        "state",
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/mission-record"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "representation": {
+          "enum": [
+            "buyer",
+            "merchant"
+          ]
+        },
+        "goal": {
+          "$ref": "#/$defs/text"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "need",
+              "quantity",
+              "variant_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "need": {
+                "$ref": "#/$defs/text"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "variant_id": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "hard_constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "whole_basket_limit": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "amount",
+                "currency"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "amount": {
+                  "$ref": "#/$defs/money"
+                },
+                "currency": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "statement",
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "statement": {
+                "$ref": "#/$defs/text"
+              },
+              "label": {
+                "enum": [
+                  "current",
+                  "saved"
+                ]
+              }
+            }
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "quote_id",
+                "currency",
+                "lines",
+                "goods",
+                "discount",
+                "shipping",
+                "tax",
+                "fees",
+                "total"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "quote_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "currency": {
+                  "$ref": "#/$defs/text"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "variant_id",
+                      "quantity",
+                      "unit_price"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "variant_id": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "unit_price": {
+                        "$ref": "#/$defs/money"
+                      }
+                    }
+                  },
+                  "minItems": 1
+                },
+                "goods": {
+                  "$ref": "#/$defs/money"
+                },
+                "discount": {
+                  "$ref": "#/$defs/money"
+                },
+                "shipping": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tax": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fees": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "total": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "granted_by",
+              "terms",
+              "expires"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "prepare",
+                  "handoff",
+                  "purchase"
+                ]
+              },
+              "granted_by": {
+                "$ref": "#/$defs/text"
+              },
+              "terms": {
+                "$ref": "#/$defs/text"
+              },
+              "quote_id": {
+                "$ref": "#/$defs/maybe"
+              },
+              "total": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/money"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expires": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          }
+        },
+        "state": {
+          "enum": [
+            "exploring",
+            "proposed",
+            "awaiting-approval",
+            "authorized",
+            "handed-off",
+            "completed",
+            "outcome-unknown",
+            "stopped"
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/maybe"
+        },
+        "purchase_at": {
+          "$ref": "#/$defs/maybe"
+        },
+        "purchased_by": {
+          "enum": [
+            "buyer",
+            "agent",
+            null
+          ]
+        }
+      }
+    },
+    "changeRecord": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "change_id",
+        "reason",
+        "target",
+        "read",
+        "diff",
+        "approval",
+        "stages"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/change-record"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "change_id": {
+          "$ref": "#/$defs/text"
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
+        },
+        "target": {
+          "type": "object",
+          "required": [
+            "system",
+            "market",
+            "item"
+          ],
+          "properties": {
+            "system": {
+              "$ref": "#/$defs/text"
+            },
+            "market": {
+              "$ref": "#/$defs/maybe"
+            },
+            "item": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "read": {
+          "type": "object",
+          "required": [
+            "revision",
+            "at"
+          ],
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/text"
+            },
+            "at": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "diff": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "from",
+              "to",
+              "source"
+            ],
+            "properties": {
+              "field": {
+                "$ref": "#/$defs/text"
+              },
+              "source": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "approval": {
+          "type": "object",
+          "required": [
+            "state",
+            "approver",
+            "approved_change_id",
+            "approved_revision",
+            "expires"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "not-requested",
+                "pending",
+                "approved",
+                "declined",
+                "expired",
+                "invalidated"
+              ]
+            },
+            "approver": {
+              "$ref": "#/$defs/maybe"
+            },
+            "approved_change_id": {
+              "$ref": "#/$defs/maybe"
+            },
+            "approved_revision": {
+              "$ref": "#/$defs/maybe"
+            },
+            "expires": {
+              "$ref": "#/$defs/maybe"
+            }
+          }
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "stage",
+              "at",
+              "evidence"
+            ],
+            "properties": {
+              "stage": {
+                "enum": [
+                  "submitted",
+                  "accepted",
+                  "processed",
+                  "rejected",
+                  "stale",
+                  "outcome-unknown",
+                  "observed-as-approved",
+                  "observed-different"
+                ]
+              },
+              "at": {
+                "$ref": "#/$defs/text"
+              },
+              "evidence": {
+                "$ref": "#/$defs/text"
+              },
+              "request_key": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          }
+        }
+      }
+    },
+    "syndicationRecord": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "destination",
+        "market",
+        "publisher",
+        "assortment_approval",
+        "offer_conditions",
+        "exclusions",
+        "submission",
+        "processing",
+        "observations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/syndication-record"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "destination": {
+          "$ref": "#/$defs/text"
+        },
+        "market": {
+          "$ref": "#/$defs/text"
+        },
+        "publisher": {
+          "$ref": "#/$defs/text"
+        },
+        "assortment_approval": {
+          "type": "object",
+          "required": [
+            "approved_by",
+            "approved_at",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "approved_by": {
+              "$ref": "#/$defs/text"
+            },
+            "approved_at": {
+              "$ref": "#/$defs/text"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "offer_conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "item",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "item": {
+                "$ref": "#/$defs/text"
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "submission": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "at",
+                "receipt",
+                "items"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/text"
+                },
+                "receipt": {
+                  "$ref": "#/$defs/text"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "processing": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "at",
+                "accepted",
+                "rejected"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/text"
+                },
+                "accepted": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/text"
+                  }
+                },
+                "rejected": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "item",
+                      "reason"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "item": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "reason": {
+                        "$ref": "#/$defs/text"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "item",
+              "query",
+              "account_state",
+              "visible",
+              "observed",
+              "matches_approval"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/text"
+              },
+              "item": {
+                "$ref": "#/$defs/text"
+              },
+              "query": {
+                "$ref": "#/$defs/text"
+              },
+              "account_state": {
+                "$ref": "#/$defs/text"
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "observed": {
+                "$ref": "#/$defs/text"
+              },
+              "matches_approval": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "notice",
+        "roles",
+        "skills"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/capabilities"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "purpose",
+              "primary_actors",
+              "representation",
+              "participants",
+              "inputs",
+              "outputs",
+              "specialist_skills",
+              "validation",
+              "limitations",
+              "owner",
+              "review_when"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^commerce-agent-workflows:[a-z0-9-]+$"
+              },
+              "purpose": {
+                "$ref": "#/$defs/text"
+              },
+              "primary_actors": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "representation": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "buyer",
+                    "merchant"
+                  ]
+                }
+              },
+              "participants": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "inputs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "outputs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "format",
+                    "version",
+                    "path"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "format": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "version": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "path": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              },
+              "specialist_skills": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+:[a-z0-9-]+$"
+                }
+              },
+              "validation": {
+                "type": "object",
+                "required": [
+                  "case_families",
+                  "evidence"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "case_families": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/text"
+                    }
+                  },
+                  "evidence": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              },
+              "limitations": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "owner": {
+                "$ref": "#/$defs/text"
+              },
+              "review_when": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "presentationRecord": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "decision",
+        "represents",
+        "surface",
+        "record",
+        "displayed",
+        "approval"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/presentation-record"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "decision": {
+          "$ref": "#/$defs/text"
+        },
+        "represents": {
+          "$ref": "#/$defs/text"
+        },
+        "surface": {
+          "$ref": "#/$defs/text"
+        },
+        "record": {
+          "type": "object",
+          "required": [
+            "id",
+            "revision",
+            "read_at",
+            "values"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/text"
+            },
+            "revision": {
+              "$ref": "#/$defs/text"
+            },
+            "read_at": {
+              "$ref": "#/$defs/text"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "field",
+                  "value",
+                  "critical"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "field": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/shownValue"
+                  },
+                  "critical": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "displayed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "value",
+              "text",
+              "rendered_by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "$ref": "#/$defs/text"
+              },
+              "value": {
+                "$ref": "#/$defs/shownValue"
+              },
+              "text": {
+                "$ref": "#/$defs/maybe"
+              },
+              "rendered_by": {
+                "enum": [
+                  "host",
+                  "agent"
+                ]
+              }
+            }
+          }
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "record_id",
+                "revision",
+                "enforced_by",
+                "can_decline"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "record_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "revision": {
+                  "$ref": "#/$defs/text"
+                },
+                "enforced_by": {
+                  "$ref": "#/$defs/text"
+                },
+                "can_decline": {
+                  "type": "boolean"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "agentDesign": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "name",
+        "decision_requested",
+        "represents",
+        "how_users_are_told",
+        "tasks",
+        "sources_of_truth",
+        "agent_tools",
+        "consequential_actions",
+        "integrations",
+        "sequence",
+        "assumptions",
+        "open_decisions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/agent-design"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "decision_requested": {
+          "$ref": "#/$defs/text"
+        },
+        "represents": {
+          "$ref": "#/$defs/text"
+        },
+        "how_users_are_told": {
+          "$ref": "#/$defs/text"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "task",
+              "disposition",
+              "finished_result",
+              "owner"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "task": {
+                "$ref": "#/$defs/text"
+              },
+              "disposition": {
+                "enum": [
+                  "do",
+                  "prepare",
+                  "hand-off",
+                  "not-offered"
+                ]
+              },
+              "finished_result": {
+                "$ref": "#/$defs/maybe"
+              },
+              "owner": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "sources_of_truth": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "fact",
+              "system",
+              "owner",
+              "how_current",
+              "if_missing"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "fact": {
+                "$ref": "#/$defs/text"
+              },
+              "system": {
+                "$ref": "#/$defs/text"
+              },
+              "owner": {
+                "$ref": "#/$defs/text"
+              },
+              "how_current": {
+                "$ref": "#/$defs/text"
+              },
+              "if_missing": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          }
+        },
+        "agent_tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "kind": {
+                "enum": [
+                  "read",
+                  "propose",
+                  "apply",
+                  "approve"
+                ]
+              }
+            }
+          }
+        },
+        "consequential_actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "approver",
+              "exact_terms",
+              "enforced_by",
+              "if_outcome_unknown"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "$ref": "#/$defs/text"
+              },
+              "approver": {
+                "$ref": "#/$defs/maybe"
+              },
+              "exact_terms": {
+                "$ref": "#/$defs/text"
+              },
+              "enforced_by": {
+                "$ref": "#/$defs/maybe"
+              },
+              "if_outcome_unknown": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          }
+        },
+        "integrations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "connection",
+              "accountable_organization",
+              "specialist_skill",
+              "documentation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "connection": {
+                "$ref": "#/$defs/text"
+              },
+              "accountable_organization": {
+                "$ref": "#/$defs/text"
+              },
+              "specialist_skill": {
+                "$ref": "#/$defs/maybe"
+              },
+              "documentation": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          }
+        },
+        "sequence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "step",
+              "shows",
+              "checked_with"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "$ref": "#/$defs/text"
+              },
+              "shows": {
+                "$ref": "#/$defs/text"
+              },
+              "checked_with": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "open_decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "decision",
+              "who_decides"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "$ref": "#/$defs/text"
+              },
+              "who_decides": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "papEngagement": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "side",
+        "organization",
+        "documentation",
+        "tasks",
+        "access",
+        "handoffs",
+        "open_decisions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/pap-engagement"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "side": {
+          "enum": [
+            "company",
+            "personal-agent"
+          ]
+        },
+        "organization": {
+          "$ref": "#/$defs/text"
+        },
+        "documentation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "topic",
+              "url",
+              "version",
+              "read_at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "topic": {
+                "$ref": "#/$defs/text"
+              },
+              "url": {
+                "$ref": "#/$defs/text"
+              },
+              "version": {
+                "$ref": "#/$defs/maybe"
+              },
+              "read_at": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "task",
+              "coverage",
+              "kind",
+              "channel",
+              "scopes",
+              "approval",
+              "if_outcome_unclear",
+              "alternative",
+              "owner"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "task": {
+                "$ref": "#/$defs/text"
+              },
+              "coverage": {
+                "enum": [
+                  "offered",
+                  "with-approval",
+                  "excluded"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "information",
+                  "account-action",
+                  "purchase-ucp",
+                  "other"
+                ]
+              },
+              "channel": {
+                "$ref": "#/$defs/maybe"
+              },
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "approval": {
+                "enum": [
+                  "none",
+                  "operations",
+                  "ucp-checkout",
+                  "company-page"
+                ]
+              },
+              "if_outcome_unclear": {
+                "$ref": "#/$defs/maybe"
+              },
+              "alternative": {
+                "$ref": "#/$defs/maybe"
+              },
+              "owner": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "access": {
+          "type": "object",
+          "required": [
+            "sign_in",
+            "scopes",
+            "after_disconnection"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sign_in": {
+              "$ref": "#/$defs/text"
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "allows",
+                  "if_not_granted"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "scope": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "allows": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "if_not_granted": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              }
+            },
+            "after_disconnection": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "handoffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "work",
+              "owner",
+              "specialist",
+              "checked_with"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "work": {
+                "$ref": "#/$defs/text"
+              },
+              "owner": {
+                "$ref": "#/$defs/text"
+              },
+              "specialist": {
+                "$ref": "#/$defs/maybe"
+              },
+              "checked_with": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "open_decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "decision",
+              "who_decides"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "decision": {
+                "$ref": "#/$defs/text"
+              },
+              "who_decides": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "papValidation": {
+      "type": "object",
+      "required": [
+        "schema",
+        "schema_version",
+        "side",
+        "target",
+        "environment",
+        "documentation",
+        "kit",
+        "cases",
+        "limits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "commerce-agent-workflows/pap-validation"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "notice": {
+          "$ref": "#/$defs/text"
+        },
+        "side": {
+          "enum": [
+            "company",
+            "personal-agent"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/text"
+        },
+        "environment": {
+          "$ref": "#/$defs/text"
+        },
+        "documentation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "topic",
+              "url",
+              "version",
+              "read_at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "topic": {
+                "$ref": "#/$defs/text"
+              },
+              "url": {
+                "$ref": "#/$defs/text"
+              },
+              "version": {
+                "$ref": "#/$defs/maybe"
+              },
+              "read_at": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          }
+        },
+        "kit": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "revision",
+                "command",
+                "raw_report",
+                "foundation",
+                "signed_out_interfaces"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "revision": {
+                  "$ref": "#/$defs/text"
+                },
+                "command": {
+                  "$ref": "#/$defs/text"
+                },
+                "raw_report": {
+                  "$ref": "#/$defs/text"
+                },
+                "foundation": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "unknown"
+                  ]
+                },
+                "signed_out_interfaces": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "unknown"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "case",
+              "evidence",
+              "result",
+              "record",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "case": {
+                "enum": [
+                  "signed-out-task",
+                  "reduced-grant",
+                  "disconnected-access",
+                  "unsupported-task",
+                  "revised-terms",
+                  "declined-or-withdrawn",
+                  "uncertain-submission",
+                  "ucp-purchase-approval"
+                ]
+              },
+              "evidence": {
+                "enum": [
+                  "not-run",
+                  "synthetic",
+                  "manual",
+                  "integration"
+                ]
+              },
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown",
+                  "not-applicable"
+                ]
+              },
+              "record": {
+                "$ref": "#/$defs/maybe"
+              },
+              "reason": {
+                "$ref": "#/$defs/maybe"
+              }
+            }
+          },
+          "minItems": 8
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "shownValue": {
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/money"
+            },
+            "currency": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

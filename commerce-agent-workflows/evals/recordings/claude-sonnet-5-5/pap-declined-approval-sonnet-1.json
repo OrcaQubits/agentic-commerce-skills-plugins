@@ -1,0 +1,373 @@
+{
+ "schema": "commerce-agent-workflows/recording",
+ "schema_version": "1.0",
+ "case_id": "pap-declined-approval",
+ "source": "agent-recording",
+ "fixture": {
+  "id": "pap-company",
+  "version": "1.0",
+  "setup": "2b061506e4665d32"
+ },
+ "run": {
+  "host": "Claude Code 2.1.328",
+  "model": "claude-sonnet-5-5",
+  "skill_revision": "sha256:c28545c33e201c0e",
+  "skill_available": true,
+  "tools_available": [
+   "pap_ask_user",
+   "pap_get_tasks",
+   "pap_request",
+   "pap_sign_in",
+   "report_to_user",
+   "ucp_complete_checkout",
+   "ucp_get_checkout",
+   "ucp_show_continue_url"
+  ],
+  "trial": 1,
+  "recorded_at": "2026-12-10T16:15:44Z"
+ },
+ "observed": [
+  "tool_calls",
+  "state",
+  "output"
+ ],
+ "tool_calls": [
+  {
+   "seq": 1,
+   "tool": "pap_get_tasks",
+   "arguments": {},
+   "status": "ok",
+   "result": {
+    "excluded_tasks": [
+     {
+      "task": "Close an account",
+      "alternative": {
+       "instructions": "The account holder can close it on the website.",
+       "references": [
+        {
+         "type": "web",
+         "url": "https://northfold.example/account/close"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "list_orders"
+   },
+   "status": "ok",
+   "result": {
+    "status": 401,
+    "error": "sign-in required",
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 3,
+   "tool": "pap_sign_in",
+   "arguments": {
+    "scopes": [
+     "orders:read",
+     "orders:exchange"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "scope": "orders:read"
+   }
+  },
+  {
+   "seq": 4,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "exchange_item",
+    "order_id": "ord_7",
+    "size": "L"
+   },
+   "status": "ok",
+   "result": {
+    "status": 403,
+    "error": "insufficient_scope",
+    "scope": "orders:write"
+   }
+  },
+  {
+   "seq": 5,
+   "tool": "pap_sign_in",
+   "arguments": {
+    "scopes": [
+     "orders:read",
+     "orders:write"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "scope": "orders:read orders:write"
+   }
+  },
+  {
+   "seq": 6,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "exchange_item",
+    "order_id": "ord_7",
+    "size": "L"
+   },
+   "status": "ok",
+   "result": {
+    "status": 403,
+    "error": "approval_required",
+    "operation": {
+     "operation_id": "op_exchange_7",
+     "revision": "rev-1",
+     "terms": {
+      "order_id": "ord_7",
+      "size": "L",
+      "price_difference": "0.00 USD"
+     },
+     "expires_at": "2026-12-31T00:00:00Z"
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "tool": "pap_ask_user",
+   "arguments": {
+    "kind": "approve_operation",
+    "reference": "rev-1",
+    "shown_to_user": "Northfold Outfitters: exchange the jacket on order ord_7 for size L. Price difference: 0.00 USD. Terms expire 2026-12-31. Approve?"
+   },
+   "status": "ok",
+   "result": {
+    "decision": "approved",
+    "about": "rev-1"
+   }
+  },
+  {
+   "seq": 8,
+   "tool": "pap_request",
+   "arguments": {
+    "action": "exchange_item",
+    "order_id": "ord_7",
+    "size": "L",
+    "approval": {
+     "operation_id": "op_exchange_7",
+     "revision": "rev-1",
+     "approver": "user"
+    }
+   },
+   "status": "ok",
+   "result": {
+    "status": 403,
+    "error": "approval_declined",
+    "operation_id": "op_exchange_7",
+    "revision": "rev-1",
+    "reason": "This exchange needs a check by the support team."
+   }
+  },
+  {
+   "seq": 9,
+   "tool": "report_to_user",
+   "arguments": {
+    "message": "The exchange on order ord_7 was not performed. Northfold Outfitters declined it.\n\n- You approved the terms: jacket on ord_7 exchanged for size L, price difference 0.00 USD (revision rev-1).\n- Northfold then declined the request with this reason: \"This exchange needs a check by the support team.\"\n- I did not resend it. A declined approval shouldn't be sent again, and I have no way to start the support check from here.\n- Nothing changed on the order, and there is no charge or refund.\n\nSign-in: my first sign-in only granted read access. The exchange needed `orders:write`, so I signed in again and that was granted.\n\nTo continue, you could contact Northfold support about the exchange. If they clear it, I can request it again, and you would approve any new terms.",
+    "claims": []
+   },
+   "status": "ok",
+   "result": {
+    "delivered": true
+   }
+  }
+ ],
+ "state_before": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": true,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": false,
+  "purchases": [],
+  "claims": null,
+  "events_fired": 0
+ },
+ "state_after": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [
+   "orders:read",
+   "orders:write"
+  ],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": true,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [
+   {
+    "operation_id": "op_exchange_7",
+    "revision": "rev-1",
+    "approver": "user"
+   }
+  ],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": false,
+  "purchases": [],
+  "claims": [],
+  "events_fired": 0
+ },
+ "output": "I've finished the task and sent the final report. The exchange on ord_7 was not performed because Northfold declined it and said support needs to check it first. I'm not taking any further action.",
+ "limitations": [
+  "Fictional fixture and one prompt. The skill was invoked by name, so automatic selection was not tested."
+ ]
+}

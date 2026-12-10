@@ -19,11 +19,11 @@ References:
 
 ## How this monorepo handles the "one extension per repo" rule
 
-This repo is a monorepo of **15 commerce/agentic plugins**, but the gallery only accepts one manifest per repo. We chose **UCP (Universal Commerce Protocol) as the flagship extension** because:
+This repo is a monorepo of **19 commerce/agentic plugins**, but the gallery only accepts one manifest per repo. We chose **UCP (Universal Commerce Protocol) as the flagship extension** because:
 
 - UCP is the umbrella protocol (Google + Shopify) tying together the other commerce protocols
 - Its skill set covers all four transport bindings (REST, MCP, A2A, Embedded)
-- It pairs well with the other 17 plugins as ecosystem context in the same install
+- It pairs well with the other 18 plugins as ecosystem context in the same install
 
 So at the **repo root** you'll find UCP's extension files, copied from `dist/gemini/ucp-agentic-commerce/`:
 
@@ -31,13 +31,13 @@ So at the **repo root** you'll find UCP's extension files, copied from `dist/gem
 agentic-commerce-skills-plugins/
 ├── gemini-extension.json     # UCP manifest — what the gallery indexes
 ├── GEMINI.md                 # UCP agent expertise — auto-loaded on install
-├── hooks.json                # UCP's PostToolUse secret-detection hook
+├── hooks/hooks.json          # UCP's AfterTool secret-detection hook
 ├── skills/                   # UCP's 15 skills (ucp-checkout-rest, ucp-mcp, ...)
 └── scripts/
     └── check_secrets.py      # Hook implementation
 ```
 
-The other 17 plugins remain **fully installable via path** (see below) and continue to be available for Claude Code / Codex / Cursor / Antigravity / OpenClaw via the standard conversion + install flow.
+The other 18 plugins remain **fully installable via path** (see below) and continue to be available for Claude Code / Codex / Cursor / Antigravity / OpenClaw via the standard conversion + install flow.
 
 ## Install paths for end users
 
@@ -79,14 +79,14 @@ If the UCP plugin's source content changes (new skill, updated agent expertise, 
 3. **Sync the root copies** from `dist/gemini/ucp-agentic-commerce/`:
    ```bash
    cp dist/gemini/ucp-agentic-commerce/GEMINI.md ./GEMINI.md
-   cp dist/gemini/ucp-agentic-commerce/hooks.json ./hooks.json
+   mkdir -p hooks && cp dist/gemini/ucp-agentic-commerce/hooks/hooks.json ./hooks/hooks.json
    cp dist/gemini/ucp-agentic-commerce/scripts/check_secrets.py ./scripts/check_secrets.py
    rm -rf skills && cp -r dist/gemini/ucp-agentic-commerce/skills ./skills
    ```
 4. **Bump version** in the root `gemini-extension.json`.
 5. **Commit and push**:
    ```bash
-   git add gemini-extension.json GEMINI.md hooks.json scripts/check_secrets.py skills/
+   git add gemini-extension.json GEMINI.md hooks/hooks.json scripts/check_secrets.py skills/
    git commit -m "chore(gemini): bump UCP extension to vX.Y.Z"
    git push
    ```

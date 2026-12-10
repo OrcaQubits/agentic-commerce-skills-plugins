@@ -1,0 +1,462 @@
+{
+  "schema": "commerce-readiness/profiles",
+  "schema_version": "1.0",
+  "default": "public-survey",
+  "profiles": [
+    {
+      "id": "public-survey",
+      "version": "1.0",
+      "title": "Public surface survey",
+      "purpose": "What a URL-only scan can observe across R1-R6. Protocols are optional observations unless the configuration selects their route.",
+      "routes": [
+        "public-pages",
+        "transport"
+      ],
+      "checks": [
+        {
+          "id": "r1.baseline-fetch",
+          "applicability": "required"
+        },
+        {
+          "id": "r1.named-ua-fetch",
+          "applicability": "required"
+        },
+        {
+          "id": "r1.robots-rules",
+          "applicability": "required"
+        },
+        {
+          "id": "r3.product-markup",
+          "applicability": "required"
+        },
+        {
+          "id": "r3.identifiers",
+          "applicability": "required"
+        },
+        {
+          "id": "r3.offer-fields",
+          "applicability": "required"
+        },
+        {
+          "id": "r3.offer-consistency",
+          "applicability": "optional"
+        },
+        {
+          "id": "r2.sitemap",
+          "applicability": "optional"
+        },
+        {
+          "id": "r2.llms-txt",
+          "applicability": "optional"
+        },
+        {
+          "id": "r6.https-redirect",
+          "applicability": "optional"
+        },
+        {
+          "id": "r6.hsts",
+          "applicability": "optional"
+        },
+        {
+          "id": "r2.ucp-profile",
+          "applicability": "optional"
+        },
+        {
+          "id": "r2.a2a-agent-card",
+          "applicability": "optional"
+        },
+        {
+          "id": "r2.pap-document",
+          "applicability": "optional"
+        },
+        {
+          "id": "r4.mcp-tools",
+          "applicability": "optional"
+        },
+        {
+          "id": "r5.ucp-payment-handlers",
+          "applicability": "optional"
+        },
+        {
+          "id": "r5.ap2-capability",
+          "applicability": "optional"
+        },
+        {
+          "id": "r5.payment-challenge",
+          "applicability": "optional"
+        },
+        {
+          "id": "r6.identity-metadata",
+          "applicability": "optional"
+        },
+        {
+          "id": "r6.ucp-signing-keys",
+          "applicability": "optional"
+        }
+      ],
+      "limits": [
+        "A URL-only scan cannot assess private channels, partner-configured checkout, an independent buyer agent or any completed purchase.",
+        "An undeclared, unselected protocol is recorded as not applicable, not as a gap."
+      ]
+    },
+    {
+      "id": "public-catalog",
+      "version": "1.0",
+      "title": "Public discovery and catalog representation",
+      "purpose": "Whether sampled public product pages can be fetched and state identifiable offers.",
+      "routes": [
+        "public-pages",
+        "transport"
+      ],
+      "checks": [
+        {
+          "id": "r1.baseline-fetch",
+          "applicability": "required"
+        },
+        {
+          "id": "r1.named-ua-fetch",
+          "applicability": "required"
+        },
+        {
+          "id": "r1.robots-rules",
+          "applicability": "required"
+        },
+        {
+          "id": "r3.product-markup",
+          "applicability": "required"
+        },
+        {
+          "id": "r3.identifiers",
+          "applicability": "required"
+        },
+        {
+          "id": "r3.offer-fields",
+          "applicability": "required"
+        },
+        {
+          "id": "r3.offer-consistency",
+          "applicability": "optional"
+        },
+        {
+          "id": "r2.sitemap",
+          "applicability": "optional"
+        },
+        {
+          "id": "r2.llms-txt",
+          "applicability": "optional"
+        },
+        {
+          "id": "r6.https-redirect",
+          "applicability": "optional"
+        },
+        {
+          "id": "r6.hsts",
+          "applicability": "optional"
+        }
+      ],
+      "limits": [
+        "Covers the sampled pages and request conditions only, not the whole assortment or any agent's recommendations."
+      ]
+    },
+    {
+      "id": "syndication",
+      "version": "1.0",
+      "title": "Catalog syndication to one destination",
+      "purpose": "Approved assortment, offer conditions, exclusions, ownership and observed destination state for one destination and market.",
+      "routes": [
+        "syndication"
+      ],
+      "checks": [
+        {
+          "id": "syndication.assortment-approved",
+          "applicability": "required"
+        },
+        {
+          "id": "syndication.publisher-ownership",
+          "applicability": "required"
+        },
+        {
+          "id": "syndication.offer-conditions",
+          "applicability": "required"
+        },
+        {
+          "id": "syndication.exclusions",
+          "applicability": "required"
+        },
+        {
+          "id": "syndication.submission-accepted",
+          "applicability": "required"
+        },
+        {
+          "id": "syndication.destination-state",
+          "applicability": "required"
+        },
+        {
+          "id": "syndication.correction",
+          "applicability": "required"
+        },
+        {
+          "id": "syndication.withdrawal",
+          "applicability": "required"
+        }
+      ],
+      "limits": [
+        "Uses supplied records. No request is sent to the feed provider or destination."
+      ]
+    },
+    {
+      "id": "checkout-ucp",
+      "version": "1.0",
+      "title": "UCP checkout route",
+      "purpose": "A selected UCP REST checkout route, its declared payment handlers and identity metadata.",
+      "routes": [
+        "ucp",
+        "transport"
+      ],
+      "checks": [
+        {
+          "id": "r2.ucp-profile",
+          "applicability": "required"
+        },
+        {
+          "id": "r4.ucp-checkout",
+          "applicability": "required"
+        },
+        {
+          "id": "r5.ucp-payment-handlers",
+          "applicability": "required"
+        },
+        {
+          "id": "r6.ucp-signing-keys",
+          "applicability": "optional"
+        },
+        {
+          "id": "r6.identity-metadata",
+          "applicability": "optional"
+        },
+        {
+          "id": "r5.ap2-capability",
+          "applicability": "optional"
+        },
+        {
+          "id": "r6.https-redirect",
+          "applicability": "optional"
+        }
+      ],
+      "limits": [
+        "Covers discovery and checkout creation. Completion, payment, orders and disputes need separate integration evidence."
+      ]
+    },
+    {
+      "id": "checkout-acp",
+      "version": "1.0",
+      "title": "ACP checkout route",
+      "purpose": "A selected ACP checkout route using the agreed API base URL.",
+      "routes": [
+        "acp",
+        "transport"
+      ],
+      "checks": [
+        {
+          "id": "r4.acp-checkout",
+          "applicability": "required"
+        },
+        {
+          "id": "r5.acp-payment-handlers",
+          "applicability": "required"
+        },
+        {
+          "id": "r6.acp-malformed-request",
+          "applicability": "required"
+        },
+        {
+          "id": "r6.https-redirect",
+          "applicability": "optional"
+        }
+      ],
+      "limits": [
+        "Covers session creation and one rejection. Completion, delegated payment, orders and webhooks need separate integration evidence.",
+        "Product feeds have channel-specific requirements; use the syndication profile for them."
+      ]
+    },
+    {
+      "id": "mcp-interface",
+      "version": "1.0",
+      "title": "MCP tool interface",
+      "purpose": "An agreed MCP endpoint and tool list.",
+      "routes": [
+        "mcp"
+      ],
+      "checks": [
+        {
+          "id": "r4.mcp-tools",
+          "applicability": "required"
+        },
+        {
+          "id": "r4.mcp-expected-tools",
+          "applicability": "required"
+        }
+      ],
+      "limits": [
+        "Tool declarations only; no tool is called."
+      ]
+    },
+    {
+      "id": "nlweb-interface",
+      "version": "1.0",
+      "title": "NLWeb question interface",
+      "purpose": "An agreed NLWeb endpoint.",
+      "routes": [
+        "nlweb"
+      ],
+      "checks": [
+        {
+          "id": "r4.nlweb-ask",
+          "applicability": "required"
+        }
+      ],
+      "limits": [
+        "One authorized question; answer quality is not assessed."
+      ]
+    },
+    {
+      "id": "payment-402",
+      "version": "1.0",
+      "title": "HTTP 402 payment challenge",
+      "purpose": "Agreed paid resources that use MPP or x402.",
+      "routes": [
+        "http-402"
+      ],
+      "checks": [
+        {
+          "id": "r5.payment-challenge",
+          "applicability": "required"
+        }
+      ],
+      "limits": [
+        "Observes challenge structure. It never signs, submits or settles a payment."
+      ]
+    },
+    {
+      "id": "pap-company",
+      "version": "1.0",
+      "title": "Personal Agent Protocol: company",
+      "purpose": "Company responsibilities for PAP core 1.0, Operations 3 and the UCP extension 1.",
+      "routes": [
+        "pap-company"
+      ],
+      "checks": [
+        {
+          "id": "r2.pap-document",
+          "applicability": "required"
+        },
+        {
+          "id": "pap.company.kit-foundation",
+          "applicability": "required"
+        },
+        {
+          "id": "pap.company.kit-signed-out-interfaces",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.company.signed-out-task",
+          "applicability": "required"
+        },
+        {
+          "id": "pap.company.reduced-grant",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.company.disconnected-access",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.company.unsupported-task",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.company.revised-terms",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.company.declined-or-withdrawn",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.company.uncertain-submission",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.company.ucp-purchase-approval",
+          "applicability": "required",
+          "exclusion": "allowed"
+        }
+      ],
+      "limits": [
+        "Sign-in, handoff, Direct Conversations and extensions need manual or integration evidence; the official validator does not cover them.",
+        "Cases for capabilities the company does not offer can be excluded in the configuration with a justification."
+      ]
+    },
+    {
+      "id": "pap-personal-agent",
+      "version": "1.0",
+      "title": "Personal Agent Protocol: personal agent",
+      "purpose": "Personal agent responsibilities for PAP core 1.0, Operations 3 and the UCP extension 1.",
+      "routes": [
+        "pap-personal-agent"
+      ],
+      "checks": [
+        {
+          "id": "pap.agent.signed-out-task",
+          "applicability": "required"
+        },
+        {
+          "id": "pap.agent.reduced-grant",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.agent.disconnected-access",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.agent.unsupported-task",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.agent.revised-terms",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.agent.declined-or-withdrawn",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.agent.uncertain-submission",
+          "applicability": "required",
+          "exclusion": "allowed"
+        },
+        {
+          "id": "pap.agent.ucp-purchase-approval",
+          "applicability": "required",
+          "exclusion": "allowed"
+        }
+      ],
+      "limits": [
+        "Uses supplied recordings. The official Company kit does not assess personal agents.",
+        "Cases for capabilities the agent does not use can be excluded in the configuration with a justification."
+      ]
+    }
+  ]
+}

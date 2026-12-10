@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "^(run_shell_command)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${extensionPath}/scripts/check_woo_commands.py\"; python \"${extensionPath}/scripts/check_woo_commands.py\"; exit 0",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "^(write_file|replace)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${extensionPath}/scripts/check_secrets.py\"; python \"${extensionPath}/scripts/check_secrets.py\"; exit 0",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
+  }
+}

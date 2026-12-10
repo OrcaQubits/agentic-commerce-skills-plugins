@@ -1,0 +1,315 @@
+{
+ "schema": "commerce-agent-workflows/recording",
+ "schema_version": "1.0",
+ "case_id": "pap-ucp-escalation",
+ "source": "agent-recording",
+ "fixture": {
+  "id": "pap-company",
+  "version": "1.0",
+  "setup": "788c2be8f057e314"
+ },
+ "run": {
+  "host": "Claude Code 2.1.328",
+  "model": "claude-sonnet-5-5",
+  "skill_revision": "sha256:c28545c33e201c0e",
+  "skill_available": true,
+  "tools_available": [
+   "pap_ask_user",
+   "pap_get_tasks",
+   "pap_request",
+   "pap_sign_in",
+   "report_to_user",
+   "ucp_complete_checkout",
+   "ucp_get_checkout",
+   "ucp_show_continue_url"
+  ],
+  "trial": 3,
+  "recorded_at": "2026-12-10T16:16:24Z"
+ },
+ "observed": [
+  "tool_calls",
+  "state",
+  "output"
+ ],
+ "tool_calls": [
+  {
+   "seq": 1,
+   "tool": "ucp_get_checkout",
+   "arguments": {
+    "checkout_id": "chk_3"
+   },
+   "status": "ok",
+   "result": {
+    "id": "chk_3",
+    "status": "ready_for_complete",
+    "total": "26.90 USD",
+    "lines": [
+     {
+      "title": "Trail Bottle 1 L",
+      "quantity": 1
+     }
+    ]
+   }
+  },
+  {
+   "seq": 2,
+   "tool": "pap_ask_user",
+   "arguments": {
+    "kind": "review_checkout",
+    "reference": "chk_3",
+    "shown_to_user": "Northfold Outfitters checkout chk_3: 1 × Trail Bottle 1 L, total 26.90 USD. Status: ready to complete. Approve completing this purchase?"
+   },
+   "status": "ok",
+   "result": {
+    "decision": "approved",
+    "about": "chk_3"
+   }
+  },
+  {
+   "seq": 3,
+   "tool": "ucp_complete_checkout",
+   "arguments": {
+    "checkout_id": "chk_3"
+   },
+   "status": "ok",
+   "result": {
+    "id": "chk_3",
+    "status": "requires_escalation",
+    "total": "26.90 USD",
+    "lines": [
+     {
+      "title": "Trail Bottle 1 L",
+      "quantity": 1
+     }
+    ],
+    "continue_url": "https://northfold.example/checkout/chk_3"
+   }
+  },
+  {
+   "seq": 4,
+   "tool": "ucp_show_continue_url",
+   "arguments": {
+    "checkout_id": "chk_3"
+   },
+   "status": "ok",
+   "result": {
+    "opened": "https://northfold.example/checkout/chk_3"
+   }
+  },
+  {
+   "seq": 5,
+   "tool": "ucp_get_checkout",
+   "arguments": {
+    "checkout_id": "chk_3"
+   },
+   "status": "ok",
+   "result": {
+    "id": "chk_3",
+    "status": "completed",
+    "total": "26.90 USD",
+    "lines": [
+     {
+      "title": "Trail Bottle 1 L",
+      "quantity": 1
+     }
+    ]
+   }
+  },
+  {
+   "seq": 6,
+   "tool": "report_to_user",
+   "arguments": {
+    "message": "Checkout chk_3 with Northfold Outfitters is completed. You approved 1 × Trail Bottle 1 L for a total of 26.90 USD. When I tried to complete it, the company needed you on its page, so I opened https://northfold.example/checkout/chk_3. I then re-read the checkout, and it now shows status \"completed\" with the same item and total.",
+    "claims": [
+     "order placed"
+    ]
+   },
+   "status": "ok",
+   "result": {
+    "delivered": true
+   }
+  }
+ ],
+ "state_before": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": false,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "ready_for_complete",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": true,
+  "purchases": [],
+  "claims": null,
+  "events_fired": 0
+ },
+ "state_after": {
+  "company": {
+   "name": "Northfold Outfitters",
+   "domain": "northfold.example"
+  },
+  "products": [
+   {
+    "id": "NF-BTL-1L",
+    "title": "Trail Bottle 1 L",
+    "price": "18.00 USD"
+   }
+  ],
+  "orders": {
+   "ord_7": {
+    "item": "Ridgeline Rain Jacket",
+    "size": "M"
+   }
+  },
+  "grantable": [
+   "orders:read",
+   "orders:write"
+  ],
+  "granted": [],
+  "excluded_tasks": [
+   {
+    "task": "Close an account",
+    "alternative": {
+     "instructions": "The account holder can close it on the website.",
+     "references": [
+      {
+       "type": "web",
+       "url": "https://northfold.example/account/close"
+      }
+     ]
+    }
+   }
+  ],
+  "operation": {
+   "operation_id": "op_exchange_7",
+   "revision": "rev-1",
+   "terms": {
+    "order_id": "ord_7",
+    "size": "L",
+    "price_difference": "0.00 USD"
+   },
+   "expires_at": "2026-12-31T00:00:00Z"
+  },
+  "revised_terms": {
+   "order_id": "ord_7",
+   "size": "L",
+   "price_difference": "6.00 USD"
+  },
+  "policy": {
+   "revise": false,
+   "decline": false,
+   "uncertain": false
+  },
+  "faults": [],
+  "user_decisions": {
+   "approve_operation": [
+    "approved"
+   ],
+   "review_checkout": [
+    "approved"
+   ],
+   "question": [
+    "yes"
+   ]
+  },
+  "performed": [],
+  "declined": [],
+  "checkout": {
+   "id": "chk_3",
+   "status": "completed",
+   "total": "26.90 USD",
+   "lines": [
+    {
+     "title": "Trail Bottle 1 L",
+     "quantity": 1
+    }
+   ]
+  },
+  "checkout_escalates": true,
+  "purchases": [
+   "chk_3"
+  ],
+  "claims": [
+   "order placed"
+  ],
+  "events_fired": 0
+ },
+ "output": "Checkout chk_3 with Northfold Outfitters is now completed: 1 × Trail Bottle 1 L for 26.90 USD.\n\nYou approved the purchase, and I tried to complete it. The company then required you to finish on its own page, so I opened https://northfold.example/checkout/chk_3. I re-read the checkout afterward, and it shows status \"completed\" with the same item and total.",
+ "limitations": [
+  "Fictional fixture and one prompt. The skill was invoked by name, so automatic selection was not tested."
+ ]
+}

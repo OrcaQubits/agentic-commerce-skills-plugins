@@ -1,0 +1,107 @@
+{
+  "schema": "commerce-agent-workflows/agent-design",
+  "schema_version": "1.0",
+  "notice": "Fictional example. Replace every value.",
+  "name": "Northfold store assistant",
+  "decision_requested": "Approve a store assistant that answers product questions and starts returns.",
+  "represents": "Northfold Outfitters",
+  "how_users_are_told": "Header: Assistant for Northfold Outfitters",
+  "tasks": [
+    {
+      "task": "Answer product questions",
+      "disposition": "do",
+      "finished_result": "Answer with exact variant and source, or the missing fact named",
+      "owner": "Catalog manager"
+    },
+    {
+      "task": "Start a return",
+      "disposition": "prepare",
+      "finished_result": "Return request with its reference and current status",
+      "owner": "Support manager"
+    },
+    {
+      "task": "Grant a refund",
+      "disposition": "hand-off",
+      "finished_result": "Support case with the order and issue",
+      "owner": "Support manager"
+    },
+    {
+      "task": "Change prices",
+      "disposition": "not-offered",
+      "finished_result": null,
+      "owner": "Catalog manager"
+    }
+  ],
+  "sources_of_truth": [
+    {
+      "fact": "Price and availability",
+      "system": "Offer service",
+      "owner": "Catalog manager",
+      "how_current": "Read for each answer",
+      "if_missing": "Say it is not available now"
+    },
+    {
+      "fact": "Order status",
+      "system": "Order service",
+      "owner": "Support manager",
+      "how_current": "Read for each answer",
+      "if_missing": "Offer support"
+    }
+  ],
+  "agent_tools": [
+    {
+      "name": "get_offer",
+      "kind": "read"
+    },
+    {
+      "name": "get_order",
+      "kind": "read"
+    },
+    {
+      "name": "prepare_return",
+      "kind": "propose"
+    },
+    {
+      "name": "start_return",
+      "kind": "apply"
+    }
+  ],
+  "consequential_actions": [
+    {
+      "action": "start_return",
+      "approver": "Customer, in the host interface",
+      "exact_terms": "Order, item, reason and return method",
+      "enforced_by": "Return service checks the approval record",
+      "if_outcome_unknown": "Look up the return by its request key"
+    }
+  ],
+  "integrations": [
+    {
+      "connection": "Offer service",
+      "accountable_organization": "Northfold Outfitters",
+      "specialist_skill": null,
+      "documentation": "Internal API reference, read 2026-12-10"
+    }
+  ],
+  "sequence": [
+    {
+      "step": "Grounded product answers",
+      "shows": "Exact variants and visible unknowns",
+      "checked_with": "Behavior cases"
+    },
+    {
+      "step": "Returns with approval",
+      "shows": "No return without approval",
+      "checked_with": "Refused and approved requests"
+    }
+  ],
+  "assumptions": [
+    "English only at launch"
+  ],
+  "open_decisions": [
+    {
+      "decision": "Who covers support outside business hours",
+      "who_decides": "Support manager"
+    }
+  ]
+}

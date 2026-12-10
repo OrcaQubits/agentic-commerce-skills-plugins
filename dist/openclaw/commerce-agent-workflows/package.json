@@ -1,0 +1,41 @@
+{
+  "name": "@orcaqubits/openclaw-commerce-agent-workflows",
+  "version": "0.1.0",
+  "description": "Plan, implement and review how commerce agents behave: representation and responsibilities, grounded product facts, buyer missions, approved changes, trusted presentation, recorded evaluations, and Personal Agent Protocol (Poppy) engagement for companies and personal agents.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "openclaw",
+    "clawhub-plugin",
+    "agentic-commerce",
+    "buyer-agent",
+    "merchant-assistant",
+    "catalog-grounding",
+    "approval",
+    "evaluation",
+    "syndication",
+    "personal-agent-protocol",
+    "pap",
+    "poppy"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OrcaQubits/agentic-commerce-skills-plugins"
+  },
+  "openclaw": {
+    "compat": {
+      "pluginApi": ">=2026.3.24-beta.2"
+    },
+    "build": {
+      "openclawVersion": "2026.3.24-beta.2"
+    },
+    "hostTargets": [
+      "openclaw"
+    ],
+    "manifest": "./.claude-plugin/plugin.json"
+  },
+  "author": {
+    "name": "Rohit Bajaj, Julekha Khatun",
+    "url": "https://orcaqubits-ai.com"
+  }
+}

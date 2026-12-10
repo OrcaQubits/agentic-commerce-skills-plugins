@@ -1,117 +1,111 @@
 #!/usr/bin/env python3
 """
-R2 — Agentic commerce discovery surface.
+R2 - Declared discovery.
 
-Can an agent *find out* that this site does commerce, and which protocols it
-speaks? Probes the well-known discovery documents each protocol defines:
+Reads documents at locations their specifications define and records what they
+declare. A declaration is not behavior, and one protocol's absence is not a gap
+unless that route was selected.
 
-  UCP   /.well-known/ucp (or ucp.json)        — services, capabilities, keys
-  ACP   /.well-known/acp.json                 — api_base_url, versions
-  A2A   /.well-known/agent-card.json          — agent card
-  llms.txt, sitemap.xml, product feed         — the generic agent surface
+  UCP   /.well-known/ucp               required for a UCP business; no redirect
+  A2A   /.well-known/agent-card.json   one of several ways to obtain a card
+  PAP   /.well-known/poppy.json        required for a PAP Company
 
-Usage:
-    python probe_discovery.py https://shop.example.com [--json]
+ACP has no document here: capabilities are exchanged on checkout sessions at the
+agreed API base URL, which the checkout-acp profile assesses.
 """
-import os
-import sys
+import re
+from urllib.parse import urlparse
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-from lib.probe import fetch, get_json, check, evidence, run_cli
+from lib.declared import record_document
+from lib.report import http_evidence
 
-
-def probe(origin, host, deep=False):
-    checks = []
-
-    # --- UCP profile -----------------------------------------------------
-    ucp = get_json(origin + "/.well-known/ucp")
-    if ucp["status"] != 200 or ucp["json"] is None:
-        ucp = get_json(origin + "/.well-known/ucp.json")
-    ucp_doc = ucp["json"] if isinstance(ucp["json"], dict) else {}
-    inner = ucp_doc.get("ucp", ucp_doc)
-    ucp_ok = ucp["status"] == 200 and bool(
-        inner.get("services") or inner.get("capabilities"))
-    checks.append(check(
-        "UCP profile at /.well-known/ucp declares services/capabilities",
-        ucp_ok, 2, evidence(ucp),
-        fix_skill="ucp-agentic-commerce:ucp-setup",
-    ))
-
-    # --- ACP discovery ---------------------------------------------------
-    acp = get_json(origin + "/.well-known/acp.json")
-    if acp["status"] != 200 or acp["json"] is None:
-        acp = get_json(origin + "/.well-known/agentic-commerce")
-    acp_doc = acp["json"] if isinstance(acp["json"], dict) else {}
-    proto = acp_doc.get("protocol") or {}
-    acp_ok = acp["status"] == 200 and (
-        str(proto.get("name", "")).lower() == "acp" or "api_base_url" in acp_doc)
-    checks.append(check(
-        "ACP discovery doc (acp.json / agentic-commerce) with api_base_url",
-        acp_ok, 2, evidence(acp),
-        fix_skill="acp-agentic-commerce:acp-setup",
-    ))
-
-    # --- A2A agent card --------------------------------------------------
-    card = get_json(origin + "/.well-known/agent-card.json")
-    if card["status"] != 200 or card["json"] is None:
-        card = get_json(origin + "/.well-known/agent.json")
-    card_doc = card["json"] if isinstance(card["json"], dict) else {}
-    card_ok = card["status"] == 200 and bool(
-        card_doc.get("skills") or card_doc.get("capabilities")
-        or card_doc.get("url") or card_doc.get("name"))
-    checks.append(check(
-        "A2A agent card at /.well-known/agent-card.json",
-        card_ok, 1, evidence(card),
-        fix_skill="a2a-multi-agent:a2a-agent-card",
-    ))
-
-    # --- generic agent surface -------------------------------------------
-    llms = fetch(origin + "/llms.txt")
-    checks.append(check(
-        "llms.txt", llms["status"] == 200 and len(llms["body"]) > 40, 1,
-        evidence(llms),
-        fix_skill="nlweb-protocol:nlweb-schema-org-grounding",
-    ))
-
-    sm = fetch(origin + "/sitemap.xml")
-    sm_ok = sm["status"] == 200 and ("<urlset" in sm["body"] or "<sitemapindex" in sm["body"])
-    checks.append(check("sitemap.xml", sm_ok, 1, evidence(sm)))
-
-    feed_ok, feed_ev = False, []
-    for path in ("/feeds/products.xml", "/products.tsv", "/product-feed.xml"):
-        f = fetch(origin + path)
-        ct = f["headers"].get("content-type", "")
-        # Guard against SPA catch-alls: a real feed is XML/TSV, never the
-        # site's index page served as text/html for every unknown path.
-        is_feed = (f["status"] == 200 and len(f["body"]) >= 1024
-                   and "text/html" not in ct
-                   and not f["body"].lstrip()[:15].lower().startswith("<!doctype html"))
-        if is_feed:
-            feed_ok = True
-            feed_ev.append("{} 200 ct={} ({} bytes)".format(
-                path, ct.split(";")[0], len(f["body"])))
-            break
-        feed_ev.append("{} {} ct={}".format(path, f["status"], ct.split(";")[0] or "-"))
-    checks.append(check(
-        "product feed served (feeds/products.xml | products.tsv)",
-        feed_ok, 1, "; ".join(feed_ev),
-        fix_skill="acp-agentic-commerce:acp-product-feed",
-    ))
-
-    discovered = {
-        "ucp": inner if ucp_ok else None,
-        "acp": acp_doc if acp_ok else None,
-        "a2a": card_doc if card_ok else None,
-    }
-
-    return {
-        "probe": "discovery", "id": "r2", "module": "Discoverable",
-        "origin": origin, "impact": 5, "complexity": 1,
-        "na_condition": None,
-        "discovered": discovered,
-        "checks": checks,
-    }
+CHECKS = ("r2.sitemap", "r2.llms-txt", "r2.ucp-profile", "r2.a2a-agent-card", "r2.pap-document")
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-if __name__ == "__main__":
-    run_cli(probe, __doc__.strip().splitlines()[0])
+def _text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _member(value, *keys):
+    for key in keys:
+        value = value.get(key) if isinstance(value, dict) else None
+    return value
+
+
+def ucp_violations(doc):
+    inner = doc.get("ucp") if isinstance(doc, dict) else None
+    if not isinstance(inner, dict):
+        return ["the required ucp member is missing"]
+    found = []
+    if not (_text(inner.get("version")) and DATE.match(inner["version"])):
+        found.append("ucp.version is not a dated version")
+    for name in ("services", "capabilities"):
+        registry = inner.get(name, {} if name == "capabilities" else None)
+        if not isinstance(registry, dict):
+            found.append("ucp.{} is missing or not an object".format(name))
+        elif not all(isinstance(v, list) and all(isinstance(e, dict) for e in v) for v in registry.values()):
+            found.append("ucp.{} entries are not lists of objects".format(name))
+    if "payment_handlers" in inner and not isinstance(inner["payment_handlers"], dict):
+        found.append("ucp.payment_handlers is not an object")
+    elif "payment_handlers" not in inner and not found and inner["version"] >= "2026-08-25":
+        found.append("ucp.payment_handlers is missing")
+    return found
+
+
+def card_violations(doc):
+    if not isinstance(doc, dict):
+        return ["the document is not an object"]
+    return ([] if _text(doc.get("name")) else ["name is missing"]) + \
+           ([] if isinstance(doc.get("skills"), list) else ["skills is missing"])
+
+
+def pap_violations(doc, final_url):
+    if not isinstance(doc, dict):
+        return ["the document is not an object"]
+    found, url = [], urlparse(final_url)
+    organization = doc.get("organization") if isinstance(doc.get("organization"), dict) else {}
+    version = doc.get("protocol_version")
+    if not (isinstance(version, str) and re.match(r"^\d+\.\d+$", version)):
+        found.append("protocol_version is not major.minor")
+    if not _text(organization.get("name")):
+        found.append("organization.name is missing")
+    if str(organization.get("domain", "")).lower() != url.netloc.lower():
+        found.append("organization.domain is not the serving host {}".format(url.netloc))
+    if not any(isinstance(doc.get(channel), kind) for channel, kind in (("agent", dict), ("apis", list), ("web", dict))):
+        found.append("none of agent, apis or web is declared")
+    if url.scheme != "https" or url.path != "/.well-known/poppy.json" or url.query:
+        found.append("the document was served from {}, not the HTTPS well-known path".format(final_url))
+    return found
+
+
+def _public_file(ctx, rec, check_id, path, valid, name):
+    if not rec.wants(check_id):
+        return
+    r = ctx.get(ctx.origin + path)
+    evidence = [http_evidence(r)]
+    if r["status"] in (0, 401, 403, 429) or r["status"] >= 500:
+        rec.add(check_id, "unknown", "not-observed", "{} could not be read.".format(path), evidence)
+    elif r["status"] == 200 and valid(r):
+        rec.add(check_id, "pass", "served", "{} serves {}.".format(path, name), evidence)
+    else:
+        rec.add(check_id, "fail", "not-served", "{} does not serve {} (HTTP {}).".format(path, name, r["status"]), evidence)
+
+
+def probe(ctx, rec):
+    _public_file(ctx, rec, "r2.sitemap", "/sitemap.xml",
+                 lambda r: "<urlset" in r["body"] or "<sitemapindex" in r["body"], "a sitemap")
+    _public_file(ctx, rec, "r2.llms-txt", "/llms.txt",
+                 lambda r: len(r["body"].strip()) > 40 and "html" not in r["headers"].get("content-type", "")
+                 and not r["body"].lstrip().startswith("<"), "a text document")
+    if rec.wants("r2.ucp-profile"):
+        record_document(ctx, rec, "r2.ucp-profile", ctx.ucp_profile()[0], ucp_violations, "UCP profile",
+                        version=lambda value: _member(value, "ucp", "version"))
+    if rec.wants("r2.a2a-agent-card"):
+        record_document(ctx, rec, "r2.a2a-agent-card", ctx.document(ctx.origin + "/.well-known/agent-card.json"),
+                        card_violations, "A2A agent card")
+    if rec.wants("r2.pap-document"):
+        doc = ctx.document(ctx.origin + "/.well-known/poppy.json")
+        record_document(ctx, rec, "r2.pap-document", doc,
+                        lambda value: pap_violations(value, doc.response["url"]), "poppy.json",
+                        version=lambda value: _member(value, "protocol_version"))
