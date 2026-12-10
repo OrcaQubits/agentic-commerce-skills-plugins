@@ -1,9 +1,9 @@
 # Installing Agentic Commerce Plugins for Codex
 
-The repository marketplace registers 19 plugins; the v1.1.1 tag has 18. See [the release installation guide](INSTALL-RELEASE.md#codex) for pinned releases, upgrade considerations, and fixture prerequisites.
+The repository marketplace registers 19 plugins. See [the release installation guide](INSTALL-RELEASE.md#codex) for pinned releases, upgrade considerations, and fixture prerequisites.
 
 ```shell
-codex plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins --ref v1.1.1
+codex plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins --ref v1.2.0
 codex plugin list
 codex plugin add x402-agentic-payments@agentic-commerce
 codex plugin add trusted-agent-protocol@agentic-commerce
@@ -15,7 +15,7 @@ The catalog is `.agents/plugins/marketplace.json`; entries point to `dist/codex/
 
 Start a new session after installation. Confirm that the plugin is enabled and its skills are listed; a marketplace entry alone is not an installed plugin.
 
-`commerce-agent-workflows` and `commerce-readiness` 2.0 are not in v1.1.1. Register the marketplace without `--ref` to install them.
+`commerce-agent-workflows` and `commerce-readiness` 2.0 need v1.2.0 or later. If the marketplace is registered at an older tag, remove it and add it again.
 
 ## Install only what you need
 

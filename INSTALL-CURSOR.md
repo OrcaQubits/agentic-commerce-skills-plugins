@@ -1,6 +1,6 @@
 # Installing Agentic Commerce Plugins for Cursor
 
-See [the release installation guide](INSTALL-RELEASE.md#cursor) for exact release selection, Windows commands, and plugins that are only on the default branch, such as `commerce-agent-workflows`.
+See [the release installation guide](INSTALL-RELEASE.md#cursor) for exact release selection, Windows commands, and the plugins added in v1.2.0.
 
 ## Install an exact release locally
 
@@ -18,7 +18,7 @@ Copy the entire bundle: `skills/`, `rules/`, `agents/`, `hooks/`, `scripts/`, `a
 
 ## Team marketplace discovery
 
-An administrator can import this repository through Dashboard → Plugins & MCPs → Team Marketplaces. The root `.cursor-plugin/marketplace.json` registers all 19 plugins; the v1.1.1 tag has 18. Review marketplace access and refresh settings, then find and install plugins in Customize. This tracks the configured branch; use a local tag checkout for a reproducible release audit. No public Cursor Marketplace listing is claimed.
+An administrator can import this repository through Dashboard → Plugins & MCPs → Team Marketplaces. The root `.cursor-plugin/marketplace.json` registers all 19 plugins. Review marketplace access and refresh settings, then find and install plugins in Customize. This tracks the configured branch; use a local tag checkout for a reproducible release audit. No public Cursor Marketplace listing is claimed.
 
 ## Maintainer conversion
 

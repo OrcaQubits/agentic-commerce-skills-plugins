@@ -12,7 +12,7 @@ agy plugin list --json
 
 Install the entire directory. Confirm that the inventory contains seven x402 skills and six TAP skills, not just plugin names. The bundles include a native `plugin.json`, root `skills/`, `rules/AGENTS.md`, and the scripts, source baselines, and evaluations used by conformance skills.
 
-For `commerce-agent-workflows` and `commerce-readiness` 2.0, use a checkout of the default branch and their own directory names. Expect seven and three skills.
+`commerce-agent-workflows` and `commerce-readiness` 2.0 are in v1.2.0 and later, under their own directory names. Expect seven and three skills.
 
 ## Scripts and permissions
 

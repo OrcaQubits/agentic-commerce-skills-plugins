@@ -1,37 +1,26 @@
-# Install from a release or the default branch
+# Install from a release
 
 The commands below use x402 and Trusted Agent Protocol as examples. Every plugin installs the same way under its own name.
 
-| Plugin | Where it is |
+| Release | Contains |
 | --- | --- |
-| `commerce-agent-workflows`, `commerce-readiness` 2.0 | Default branch only. See [the section below](#install-commerce-agent-workflows-and-commerce-readiness-20) |
-| All others, and `commerce-readiness` 1.0 | v1.1.1 and the default branch |
+| **v1.2.0** | All 19 plugins, including `commerce-agent-workflows` and `commerce-readiness` 2.0, and a working secret check on Gemini CLI |
+| v1.1.1 | 18 plugins, with `commerce-readiness` 1.0, which reports scores |
 
 The x402 and Trusted Agent Protocol plugins are in this repository's Claude, Codex, and Cursor catalogs. A GitHub release does not automatically publish them to the platforms' curated public directories or to ClawHub.
 
-Use **v1.1.1** for corrected Antigravity and OpenClaw bundles and repository metadata. The original **v1.1.0 tag remains unchanged**. Its Claude, Codex, Gemini, and Cursor bundles can be installed using the routes below with `v1.1.0` substituted for `v1.1.1`. For OpenClaw on v1.1.0, install the source plugin directories instead of `dist/openclaw/`. The v1.1.0 Antigravity directories lack a native plugin manifest; use the corrected release for native plugin installation.
+Use **v1.2.0**. Earlier tags remain unchanged. v1.1.1 was the first release with native Antigravity and OpenClaw bundles. The v1.1.0 Antigravity directories lack a native plugin manifest, and for OpenClaw on v1.1.0 you install the source plugin directories instead of `dist/openclaw/`.
 
-## Install commerce-agent-workflows and commerce-readiness 2.0
+## commerce-agent-workflows and commerce-readiness 2.0
 
-Until a later tag includes them, use the default branch. If `agentic-commerce` is already registered at a pinned release, remove that marketplace first.
+From a checkout of the release (next section):
 
 ```shell
-# Claude Code
-claude plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins
+claude plugin marketplace add ./
 claude plugin install commerce-agent-workflows@agentic-commerce
-claude plugin install commerce-readiness@agentic-commerce
 
-# Codex
-codex plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins
+codex plugin marketplace add ./
 codex plugin add commerce-agent-workflows@agentic-commerce
-codex plugin add commerce-readiness@agentic-commerce
-```
-
-The other hosts install from a checkout:
-
-```shell
-git clone --depth 1 https://github.com/OrcaQubits/agentic-commerce-skills-plugins.git
-cd agentic-commerce-skills-plugins
 
 gemini extensions install ./dist/gemini/commerce-agent-workflows
 agy plugin install ./dist/antigravity/commerce-agent-workflows
@@ -41,12 +30,12 @@ cp -R ./dist/cursor/commerce-agent-workflows ~/.cursor/plugins/local/
 
 Use the same commands with `commerce-readiness`. Expect seven skills and three skills. Install complete bundles: the skills use `references/`, `templates/`, `evals/`, and `scripts/`.
 
-The scripts need only Python, 3.9+ for `commerce-agent-workflows` and 3.8+ for `commerce-readiness`. Version 2.0 of `commerce-readiness` replaces scores with findings, so read its [migration guide](commerce-readiness/MIGRATION.md) before upgrading anything that reads its output. A service that builds from the default branch receives this change; pin it to a commit or release.
+The scripts need only Python, 3.9+ for `commerce-agent-workflows` and 3.8+ for `commerce-readiness`. Version 2.0 of `commerce-readiness` replaces scores with findings, so read its [migration guide](commerce-readiness/MIGRATION.md) before upgrading anything that reads its output. Pin services that build from this repository to a release or commit.
 
 ## Get the exact release
 
 ```shell
-git clone --depth 1 --branch v1.1.1 https://github.com/OrcaQubits/agentic-commerce-skills-plugins.git
+git clone --depth 1 --branch v1.2.0 https://github.com/OrcaQubits/agentic-commerce-skills-plugins.git
 cd agentic-commerce-skills-plugins
 ```
 
@@ -55,7 +44,7 @@ The release already contains generated bundles. Conversion is for maintainers; u
 ## Claude Code
 
 ```shell
-claude plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins#v1.1.1
+claude plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins#v1.2.0
 claude plugin install x402-agentic-payments@agentic-commerce
 claude plugin install trusted-agent-protocol@agentic-commerce
 claude plugin list
@@ -66,7 +55,7 @@ For a checkout of the tag, `claude plugin marketplace add ./` also works. If `ag
 ## Codex
 
 ```shell
-codex plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins --ref v1.1.1
+codex plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins --ref v1.2.0
 codex plugin list
 codex plugin add x402-agentic-payments@agentic-commerce
 codex plugin add trusted-agent-protocol@agentic-commerce

@@ -68,7 +68,7 @@ python commerce-agent-workflows/scripts/commerce_records.py check mission.json
 
 ## Installation
 
-The [release installation guide](INSTALL-RELEASE.md) covers all six platforms, release pins, and known limitations. `commerce-agent-workflows` and `commerce-readiness` 2.0 are on the default branch and not yet in a tagged release.
+The [release installation guide](INSTALL-RELEASE.md) covers all six platforms, release pins, and known limitations. `commerce-agent-workflows` and `commerce-readiness` 2.0 are in v1.2.0 and later.
 
 Install complete plugins. `npx skills add` and other skills-only installers leave out the scripts, references, and templates that many skills use. Install the plugins you need rather than all 19: some hosts shorten or drop skill descriptions when there are too many, which makes the right skill harder to find.
 
@@ -82,7 +82,7 @@ If these plugins are published to a marketplace, install them with the Claude Co
    /plugin marketplace add OrcaQubits/agentic-commerce-skills-plugins
    ```
 
-   For an exact release, append `#v1.1.1` to the repository source. That tag does not contain `commerce-agent-workflows`.
+   For an exact release, append `#v1.2.0` to the repository source.
 
 2. **Browse available plugins**:
 

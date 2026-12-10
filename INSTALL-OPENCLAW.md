@@ -18,7 +18,7 @@ openclaw plugins install ./x402-agentic-payments
 openclaw plugins install ./trusted-agent-protocol
 ```
 
-Review and accept OpenClaw's local-source trust and capability-consent prompts. Non-interactive installs require `--force --accept-capabilities` after reviewing the bundle; CI uses these only for this repository's known bundles in temporary profiles. Confirm both plugins and all 13 skills are visible. `commerce-agent-workflows` (seven skills) and `commerce-readiness` 2.0 (three) install the same way from a checkout of the default branch. Keep `scripts/`, `audit/`, `evals/`, `references/`, and `templates/` intact. Advisory Python scripts are standalone utilities; the bundle does not provide OpenClaw-native hook enforcement.
+Review and accept OpenClaw's local-source trust and capability-consent prompts. Non-interactive installs require `--force --accept-capabilities` after reviewing the bundle; CI uses these only for this repository's known bundles in temporary profiles. Confirm both plugins and all 13 skills are visible. `commerce-agent-workflows` (seven skills) and `commerce-readiness` 2.0 (three) install the same way from v1.2.0 or later. Keep `scripts/`, `audit/`, `evals/`, `references/`, and `templates/` intact. Advisory Python scripts are standalone utilities; the bundle does not provide OpenClaw-native hook enforcement.
 
 ## Registry discovery
 
